@@ -1,0 +1,440 @@
+% Course: 77972 - Physical Models of Biological Systems
+% Academic year / semester: 2026-2027, semester A
+% Actual lecture number: Unknown
+% Summary/chapter index: 07
+% Lecture date: 2026-12-01
+% Summary title: Stochastic Kinetics and Master Equations
+% Lecturer: Dr. Amir Erez (course syllabus)
+% Summarizer: Codex
+% Source transcript: Transcriptions/77972 2026-12-01 שעור א [efdb88ae-071e-4e4a-be5d-b50a0075e26c]_panopto.md
+% Recording: https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=efdb88ae-071e-4e4a-be5d-b50a0075e26c
+% Session ID: efdb88ae-071e-4e4a-be5d-b50a0075e26c
+% Source map: 00:01:40-00:18:32 Poisson recap, counts, waiting moments;
+% 00:18:43-00:33:27 thinning, superposition, simulation;
+% 00:33:35-00:58:51 myosin-V, convolution, and fluorescence localization;
+% 01:04:37-01:28:20 convolution recap and maximum entropy;
+% 01:28:54-01:49:55 random walks, reaction networks and Markov states;
+% 02:05:31-02:24:59 transition law, ensemble mean, Gillespie algorithm;
+% 02:25:15-02:33:07 master equation and continuum approximation;
+% 02:36:59-02:38:01 follow-up on the separate waiting-time and reaction draws.
+% Supporting source: models-notes-2026.pdf, Sections 7.2-7.5, 7.7-7.8,
+% 8.1 and 8.3-8.6.1; Yildiz et al. (2003), especially Figures 1 and 6.
+% The recording leaves solution of the master equation to the following lecture.
+% Supplementary algebra fills in the Gaussian and continuum derivations.
+
+\chapter{Stochastic Kinetics and Master Equations}
+\label{chap:l07-stochastic-kinetics}
+\textit{Lecture recording of 1 December 2026.}
+
+\section*{Overview}
+
+A fluorescent label on a walking myosin-V motor can reveal each step or only every second step. The geometry changes the waiting-time distribution we measure, so the fluctuations help reconstruct the motion. The same event-based framework describes synthesis and clearance in a cell, where the next reaction rate can depend on the current molecule count.
+
+\section*{Learning objectives}
+
+\begin{itemize}
+\item Relate exponential waiting times to Poisson counts, and derive the effects of retaining or merging events.
+\item Use convolution and dwell-time statistics to test a model of myosin-V stepping.
+\item Derive maximum-entropy densities from their support and moment constraints.
+\item Compare clocked and continuous-time random walks and identify the state of a Markov reaction model.
+\item Derive the immigration--death mean and master equation, and simulate a trajectory with Gillespie's direct method.
+\end{itemize}
+
+\section{Poisson counts and exponential waiting times}
+\label{sec:l07-poisson}
+
+In the model from Chapter~\ref{chap:l06-inference}, an ATP-dependent move becomes possible when a molecule reaches and successfully binds to the motor. Tension biases the released head's motion and its search for the next attachment site. A single constant-rate clock approximates the observed timing when a wait for binding dominates and conditions such as ATP concentration remain fixed. Photon arrivals from a steady source give another example when detector effects are negligible. A single radioactive nucleus has one exponential lifetime. A stream of detector counts from a large radioactive sample is approximately homogeneous over a window in which depletion is negligible.
+
+\begin{definition}{A homogeneous Poisson process}{l07-poisson}
+Let $N(t)$ count events since time zero, with $N(0)=0$. Disjoint intervals have independent counts and the distribution of an increment depends only on its duration. In a short interval $\Delta t$, one event has probability $\beta\Delta t+o(\Delta t)$ and two or more have probability $o(\Delta t)$, where $\beta>0$ is the rate, in inverse time. If $T$ is the time to the first event,
+\begin{align}
+ \Pr(N(t)=n)&=\ee^{-\beta t}\frac{(\beta t)^n}{n!},
+ \qquad n=0,1,\ldots,\label{eq:l07-counts}\\
+ \Pr(T>t)&=\ee^{-\beta t},
+ \qquad f_T(t)=\beta\ee^{-\beta t},\qquad t\ge 0.
+ \label{eq:l07-survival}
+\end{align}
+The density is zero for negative times. The notation $o(\Delta t)$ denotes a term that vanishes after division by $\Delta t$ and taking the limit.
+\end{definition}
+
+To see the two descriptions from one construction, split $t$ into $M=t/\Delta t$ slots and let each be an independent Bernoulli trial of probability $\xi=\beta\Delta t$. The first successful slot is geometrically distributed. Its survival after $M$ trials is $(1-\xi)^M\to\ee^{-\beta t}$. The number of successes in those slots is binomial. For fixed $n$, $\binom{M}{n}\xi^n$ tends to $(\beta t)^n/n!$ and $(1-\xi)^{M-n}$ tends to $\ee^{-\beta t}$. In the limit the event $T>t$ is precisely $N(t)=0$, and differentiating the survival curve gives $f_T=-\dd\Pr(T>t)/\dd t$. Its integral is one. The ratio $\Pr(T>s+t)/\Pr(T>s)=\ee^{-\beta t}$ shows that an elapsed wait $s$ leaves the residual law unchanged.
+
+Integration by parts for $\int_0^\infty t^j\beta\ee^{-\beta t}\dd t$ gives the recurrence $\mathbb E[T^j]=(j/\beta)\mathbb E[T^{j-1}]$ for integers $j\ge1$, with $\mathbb E[T^0]=1$. The first two moments are $1/\beta$ and $2/\beta^2$. For counts, with $\mu=\beta t$, shifting indices in the Poisson sum gives $\mathbb E[N]=\mu$ and $\mathbb E[N(N-1)]=\mu^2$, so $\mathbb E[N^2]=\mu^2+\mu$.
+\begin{align}
+ \mathbb E[T]&=\frac{1}{\beta},&
+ \operatorname{Var}(T)&=\frac{1}{\beta^2},&
+ \mathrm{CV}(T)&=1,\label{eq:l07-time-moments}\\
+ \mathbb E[N(t)]&=\beta t,&
+ \operatorname{Var}(N(t))&=\beta t.&
+ \label{eq:l07-count-moments}
+\end{align}
+Here $\mathrm{CV}$ is the standard deviation divided by the mean. For counts the Fano factor is $\operatorname{Var}(N)/\mathbb E[N]=1$ when $\beta t>0$. A window of length $1/\beta$ contains one event on average, with probability $\ee^{-1}$ of containing none. For a finite window the count mean stays positive and tends to zero as the window shrinks. Estimate $\beta$ from the count divided by the observation time. The standard deviation of $N(t)/t$ is $\sqrt{\beta/t}$, so longer observation improves the relative precision as $1/\sqrt{\beta t}$. With complete independent waits, the reciprocal sample mean also estimates $\beta$, and the slope of $\ln\Pr(T>t)$ is $-\beta$. Use a survival or likelihood method that accounts for censoring if some waits are cut short by observation boundaries.
+
+\section{Thinning, superposition, and competing clocks}
+\label{sec:l07-operations}
+
+A detector can miss a photon, and a molecular encounter can fail to produce binding. The observation or reaction can still have Poisson timing when each arrival independently succeeds with the same probability. A detector that pools several independent steady sources can likewise see Poisson timing even when it does not identify the source of each event.
+
+\begin{proposition}{Closure under independent thinning and superposition}{l07-closure}
+For a Poisson input of rate $\beta$, retain each event independently with probability $\xi$. The retained process has rate $\xi\beta$. The superposition of independent Poisson processes with rates $\beta_1,\ldots,\beta_R$ is Poisson with rate $\beta_\Sigma=\sum_{r=1}^R\beta_r$. Retaining each input with its own constant probability $\xi_r$ before merging gives rate $\sum_r\xi_r\beta_r$.
+\end{proposition}
+
+\begin{proof}
+For a window of length $t$, let $\mu=\beta t$. If $K$ events are kept, given $N=n$ their number is binomial. Summing over $n=k+j$, where $j$ is the number discarded, gives
+\begin{align}
+ \Pr(K=k)
+ &=\sum_{j=0}^{\infty}
+   \ee^{-\mu}\frac{\mu^{k+j}}{(k+j)!}
+   \binom{k+j}{k}\xi^k(1-\xi)^j\notag\\
+ &=\ee^{-\mu}\frac{(\xi\mu)^k}{k!}
+   \sum_{j=0}^{\infty}\frac{[(1-\xi)\mu]^j}{j!}
+ =\ee^{-\xi\mu}\frac{(\xi\mu)^k}{k!}.
+ \label{eq:l07-thinning}
+\end{align}
+Separate intervals use independent counts and independent decisions. For superposition, a count of mean $\beta_r t$ has probability-generating function $G_r(z)=\mathbb E[z^{N_r(t)}]=\exp[\beta_r t(z-1)]$ by the exponential series. Independence makes the generating function of the sum equal to $\prod_rG_r(z)=\exp[\beta_\Sigma t(z-1)]$. Its coefficients give the Poisson probabilities of mean $\beta_\Sigma t$, and the disjoint increments remain independent.
+\end{proof}
+
+The next event in the merged process can also be obtained by racing the independent waiting times $T_r\sim\mathrm{Exp}(\beta_r)$. Set $\tau=\min_r T_r$ and let $J$ be the winning label. For a particular winner $r$ at time $t$, multiply the density for clock $r$ by the survival probabilities for the other clocks:
+\begin{align}
+ \Pr(\tau>t)&=\prod_r\ee^{-\beta_r t}=\ee^{-\beta_\Sigma t},\notag\\
+ f_{\tau,J}(t,r)&=\beta_r\ee^{-\beta_\Sigma t}
+   =\bigl(\beta_\Sigma\ee^{-\beta_\Sigma t}\bigr)\frac{\beta_r}{\beta_\Sigma},
+ &\Pr(J=r)&=\frac{\beta_r}{\beta_\Sigma}.
+ \label{eq:l07-race}
+\end{align}
+For a positive total rate, this factorization makes the winning label independent of the elapsed wait. It gives two separate simulation draws, an exponential time at the summed rate and a categorical label with weights proportional to the rates.
+
+\begin{example}{Two detector streams}{l07-detector}
+A stream of rate \SI{6}{\per\second} is detected with probability $1/2$ per event and a second, independent stream of rate \SI{2}{\per\second} is fully detected. The observed total rate is $6/2+2=\SI{5}{\per\second}$. The mean gap is \SI{0.2}{\second} and the next detection originates from the first stream with probability $3/5$. In \SI{2}{\second}, the count is Poisson with mean and variance $10$.
+\end{example}
+
+\begin{remark}
+If events originally occur every $d$ units of time, independently keeping a fraction $\xi$ gives waits supported on $d,2d,3d,\ldots$, with geometric weights. Merging two such clocked streams generally produces a sequence with unequal gaps. In the Poisson case, a fresh, independent draw of the retention probability for each event can be averaged over that draw. A shared fluctuating environment or a retention rule tied to the system's state can correlate decisions, so the constant-rate thinning formula then needs separate justification.
+\end{remark}
+
+\section{What the myosin-V label sees}
+\label{sec:l07-myosin}
+
+Myosin-V has two heads that bind to actin and transports cargo within cells. Yildiz et al.\ used fluorescence imaging with one-nanometer accuracy (FIONA) to follow a single fluorophore attached to the motor's light-chain domain. The point-spread function is much wider than a step, but the center of an isolated spot can be localized with an uncertainty that ideally scales as $\sigma_{\mathrm{PSF}}/\sqrt{N_\gamma}$, where $N_\gamma$ is the detected photon number and $\sigma_{\mathrm{PSF}}$ is the spot width. Temporal isolation of emitters can extend this idea to several nearby labels by fitting isolated spots in different frames. Exposure time and photon yield both matter when identifying short dwells. The paper reports step-size precision better than \SI{1.5}{\nano\metre} with \SI{0.5}{\second} temporal resolution. A short dwell can disappear if a second step follows within the same exposure.
+
+In a hand-over-hand model, the stalk advances about \SI{37}{\nano\metre} per cycle, and the rear head moves about \SI{74}{\nano\metre} to become the front head. A dye near one head can move approximately \SI{74}{\nano\metre} when that head steps and almost zero when the other steps. In the idealized geometry, let $x$ be the dye's projected distance from the midpoint between the heads. Its positions relative to the midpoint alternate between $-x$ and $+x$. The stalk advances by \SI{37}{\nano\metre} each time, so the dye increments are $37+2x$ and $37-2x$ in nanometers. Yildiz et al.\ reported alternating increments near $52/23$ and $42/33$ nanometers as well as traces with visible steps near \SI{74}{\nano\metre}. These are fluorophore displacements. The lecture's rounded values near $36/72$ nanometers refer to the same one-cycle and two-cycle scales.
+
+The traces resolving both increments had a dwell histogram consistent with a single exponential. The large-step-only traces had a suppressed density near zero and a peak at positive time. The label geometry suggests a hidden intervening step. That step and the next visible one must occur \emph{in sequence}, so the measured wait adds two intervals. The hypothesis also explains the alternating displacement sizes, whereas an inchworm model gives roughly equal dye displacements in this idealized comparison.
+
+\begin{proposition}{Waiting for sequential steps}{l07-erlang}
+Let $T_1$ and $T_2$ be independent exponential waits with common rate $\beta$. The total dwell $T_1+T_2$ has density
+\begin{equation}
+ \boxed{f_2(t)=\int_0^t\beta\ee^{-\beta s}\beta\ee^{-\beta(t-s)}\dd s
+       =\beta^2t\ee^{-\beta t},\qquad t\ge0.}
+ \label{eq:l07-convolution}
+\end{equation}
+For $m$ such waits the total $T^{(m)}$ has an Erlang distribution:
+\begin{align}
+ f_m(t)&=\frac{\beta^m t^{m-1}\ee^{-\beta t}}{(m-1)!},\qquad t\ge0,
+ \label{eq:l07-erlang}\\
+ \mathbb E[T^{(m)}]&=\frac{m}{\beta},&
+ \operatorname{Var}(T^{(m)})&=\frac{m}{\beta^2},&
+ \mathrm{CV}(T^{(m)})&=\frac{1}{\sqrt m}.
+ \label{eq:l07-erlang-moments}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+The joint density for a first wait $s$ and a second wait $t-s$ is their product. Integrating over all possible $s$ at fixed total $t$ gives \eqref{eq:l07-convolution}. To extend the result, convolve $f_{m-1}(s)$ with $\beta\ee^{-\beta(t-s)}$. The exponentials combine into $\ee^{-\beta t}$ and integrating $s^{m-2}$ from $0$ to $t$ gives $t^{m-1}/(m-1)$. Normalization is inherited from convolution. Means and, by independence, variances add. Equivalently, $T^{(m)}>t$ occurs exactly when $N(t)<m$ in the underlying Poisson counting process.
+\end{proof}
+
+For $m=2$, differentiating the density gives $\beta^2\ee^{-\beta t}(1-\beta t)$, so the mode is at $t=1/\beta$. Figure~\ref{fig:l07-dwell-densities} shows the contrast at short times. The density goes to zero at the origin because two events must fit in a short interval. If the two rates are $\beta_1\ne\beta_2$, the same integral gives
+\begin{equation}
+ f(t)=\frac{\beta_1\beta_2}{\beta_2-\beta_1}
+       \bigl(\ee^{-\beta_1t}-\ee^{-\beta_2t}\bigr),\qquad t\ge0.
+ \label{eq:l07-unequal-dwells}
+\end{equation}
+The equal-rate limit is \eqref{eq:l07-convolution}. The mean is $\beta_1^{-1}+\beta_2^{-1}$ and the variance is $\beta_1^{-2}+\beta_2^{-2}$. If one stage is much faster, the slow stage dominates the timing and the CV approaches one. In the experiment, fitted per-step rates were close to \SI{0.3}{\per\second} at $300\,\mathrm{nM}$ ATP across the trace classes, supporting the use of similar rates for the two heads in these conditions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=.76\linewidth,height=5.4cm,
+ xmin=0,xmax=5,ymin=0,ymax=1.07,
+ xlabel={Scaled dwell $\beta t$},ylabel={Scaled density $f(t)/\beta$},
+ legend style={draw=none,at={(.97,.95)},anchor=north east,font=\small},
+ domain=0:5,samples=100,tick align=outside]
+ \addplot[primary,thick]{exp(-x)};
+ \addlegendentry{One step}
+ \addplot[accent,thick]{x*exp(-x)};
+ \addlegendentry{Two sequential steps}
+ \addplot[accent,densely dashed,forget plot] coordinates {(1,0) (1,.367879)};
+\end{axis}
+\end{tikzpicture}
+\caption{Model dwell densities for one resolved step and for two sequential steps with the same rate. The dashed line marks the two-step mode at $\beta t=1$. Curves are normalized predictions, with no experimental points.}
+\label{fig:l07-dwell-densities}
+\end{figure}
+
+\begin{example}{A hidden step or random loss?}{l07-hidden-step}
+Suppose visible jumps span two gait cycles, with mean dwell \SI{8}{\second}. The equal-rate two-step model gives $\beta=2/8=\SI{0.25}{\per\second}$, a mode at \SI{4}{\second}, and standard deviation $\sqrt{2}/\beta\simeq\SI{5.7}{\second}$. Independent loss of half the events gives the same mean dwell but an exponential density with its maximum at zero and standard deviation \SI{8}{\second}. If timing starts just after a visible jump, regularly keeping every second event gives visible count $\lfloor N(t)/2\rfloor$, which has a different law from a Poisson count of rate $\beta/2$.
+\end{example}
+
+\Needspace{7\baselineskip}
+\subsubsection*{Choosing the right operation}
+
+\begin{enumerate}
+\item Identify which physical events the measurement records and whether any are hidden.
+\item For clocks running in parallel, take the minimum if the next event of any type ends the wait. For stages that must all finish in order, add their durations and convolve independent densities.
+\item Compare mean, CV, and shape near zero, and check whether the instrument can resolve the short dwells that distinguish the models.
+\end{enumerate}
+
+The CV gives a diagnostic under the specified kinetic assumptions. Heterogeneous rates or unresolved events can also change it. For independent waits, convolution becomes multiplication in a Fourier or Laplace transform. Recovering a hidden density by dividing transforms can amplify experimental noise where the denominator is small. Predicting the observed density from a proposed sequence gives a direct test of the model.
+
+\section{Maximum entropy under measured constraints}
+\label{sec:l07-maxent}
+
+Imagine measuring only the support and mean of a nonnegative dwell. The exponential is the maximum-entropy density given that information and the standard time measure. This is a way to choose a probability model under stated constraints. The ATP-binding argument above is a separate mechanistic explanation for exponential timing.
+
+\begin{definition}{Entropy with a fixed reference measure}{l07-entropy}
+On a support $S$, choose a reference measure $\dd\nu$ and write the probability element as $p(x)\dd\nu(x)$. For continuous variables use the usual measure in a specified coordinate with fixed units. For discrete variables use counting measure. The entropy and constraints are
+\begin{equation}
+ h[p]=-\int_S p\ln p\,\dd\nu,\qquad
+ \int_S p\,\dd\nu=1,\qquad
+ \int_S p f_j\,\dd\nu=c_j\quad (j=1,\ldots,k).
+ \label{eq:l07-entropy-constraints}
+\end{equation}
+The function $f_j(x)$ specifies a measured feature and $c_j$ its required average. In the continuous case, $p$ here is the density relative to the chosen reference measure.
+\end{definition}
+
+\begin{theorem}{Exponential-family form}{l07-maxent}
+If a normalizable positive density of the following form satisfies the given constraints with finite entropy, it is their unique entropy maximizer, up to equality almost everywhere:
+\begin{align}
+ &\boxed{p_*(x)=Z^{-1}\exp\!\left[-\sum_{j=1}^k\lambda_j f_j(x)\right]},
+ \label{eq:l07-maxent}\\
+ &Z=\int_S\exp\!\left[-\sum_{j=1}^k\lambda_j f_j(x)\right]\dd\nu(x),\notag\\
+ &c_j=-\partial_{\lambda_j}\ln Z
+ \quad\text{when differentiation under the integral is valid}.
+ \label{eq:l07-logz}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Subtract $\lambda_0(\int p\,\dd\nu-1)$ and $\sum_j\lambda_j(\int p f_j\,\dd\nu-c_j)$ from $h[p]$ to form the constrained functional $\mathcal L[p]$. For a perturbation $p+\varepsilon\eta$ about a positive density, differentiating $-p\ln p$ gives $-(\ln p+1)\eta$. The first variation is
+\begin{equation}
+ \left.\frac{\dd\mathcal L[p+\varepsilon\eta]}{\dd\varepsilon}
+ \right|_{\varepsilon=0}
+ =-\int_S\eta\left[\ln p+1+\lambda_0+\sum_j\lambda_j f_j\right]\dd\nu .
+ \label{eq:l07-variation}
+\end{equation}
+The multipliers enforce the constraints, so the bracket must vanish under arbitrary interior test variations. Exponentiation gives \eqref{eq:l07-maxent}, with $\ee^{-1-\lambda_0}=1/Z$ from normalization. Differentiating $Z$ brings down $-f_j$ and division by $Z$ gives \eqref{eq:l07-logz}. For maximality, the second variation along feasible directions is $-\int_S\eta^2/p\,\dd\nu$. Also, any feasible $q$ has $\int q\ln p_*\,\dd\nu=\int p_*\ln p_*\,\dd\nu$ because $\ln p_*$ is a linear combination of the constrained functions and a constant. Hence $h[p_*]-h[q]=D_{\mathrm{KL}}(q\Vert p_*)\ge0$, with equality only for $q=p_*$ almost everywhere.
+\end{proof}
+
+Each mean constraint adds its own term to the exponent. The support and reference measure determine what can be normalized and what the entropy counts as uniform.
+
+\begin{example}{Finite support or a prescribed positive mean}{l07-maxent-basic}
+On $[a,b]$ with only normalization, the exponent is constant, so $p(x)=1/(b-a)$ on that interval. On $[0,\infty)$, a constant cannot be normalized. If instead the mean time $\mu>0$ is known, write $p(t)=A\ee^{-\lambda t}$, where $\lambda>0$. The constraints give
+\begin{equation}
+ 1=\frac{A}{\lambda},\qquad \mu=\frac{A}{\lambda^2}
+ \qquad\Longrightarrow\qquad
+ p(t)=\frac{1}{\mu}\ee^{-t/\mu}.
+ \label{eq:l07-maxent-exp}
+\end{equation}
+The normalization integral is $1/\lambda$ and the first-moment integral follows by integration by parts. The rate $1/\mu$ has units of inverse time. For a supplementary discrete comparison, on $n=0,1,\ldots$ with mean $\mu>0$, the result has weights $Aq^n$, with $0<q<1$. Normalization gives $A=1-q$ and the derivative of the geometric series gives $\mu=q/(1-q)$. This selects a geometric distribution on the integers.
+\end{example}
+
+\begin{example}{A Gaussian from a mean and variance}{l07-maxent-gaussian}
+On $\mathbb R$, specify $\mathbb E[X]=\mu$ and $\operatorname{Var}(X)=\sigma^2>0$, or equivalently $\mathbb E[X^2]=\mu^2+\sigma^2$. The exponent $-\lambda_1x-\lambda_2x^2$ is integrable for $\lambda_2>0$. Completing the square gives
+\begin{equation}
+ -\lambda_2 x^2-\lambda_1x
+ =-\lambda_2\left(x+\frac{\lambda_1}{2\lambda_2}\right)^2
+   +\frac{\lambda_1^2}{4\lambda_2}.
+ \label{eq:l07-square}
+\end{equation}
+The constant is absorbed in $Z$. Symmetry gives $\mu=-\lambda_1/(2\lambda_2)$ and integration by parts gives $\sigma^2=1/(2\lambda_2)$. The Gaussian integral then normalizes the density to $p(x)=(\sqrt{2\pi}\sigma)^{-1}\exp[-(x-\mu)^2/(2\sigma^2)]$. For a strictly positive signal, this real-line model is an approximation when the negative tail is negligible, for example if $\mu/\sigma$ is large.
+\end{example}
+
+For a phase $\theta$ on the circle, prescribe averages of $\cos\theta$ and $\sin\theta$ instead of ordinary linear moments of an angle with an arbitrary cut. The exponent has the form $A\cos\theta+B\sin\theta=\kappa\cos(\theta-\theta_0)$, where $\kappa=\sqrt{A^2+B^2}$ and $\theta_0=\operatorname{atan2}(B,A)$ for $\kappa>0$. This gives the von Mises density
+\begin{equation}
+ p(\theta)=\frac{\exp[\kappa\cos(\theta-\theta_0)]}{2\pi I_0(\kappa)},
+ \qquad
+ I_0(\kappa)=\frac{1}{2\pi}\int_{-\pi}^{\pi}\ee^{\kappa\cos u}\dd u .
+ \label{eq:l07-von-mises}
+\end{equation}
+Here $I_0$ is the modified Bessel function of order zero. The normalization gives uniform phase at $\kappa=0$. For a positive variable $X$, fixing the mean and variance of $Y=\ln(X/x_0)$, with reference $x_0>0$, gives a Gaussian in $Y$ and a log-normal in $X$ after multiplying by the Jacobian $1/x$. Thus the requisite moment constraints are on the log coordinate. With only a positive support and a prescribed ordinary mean, \eqref{eq:l07-maxent-exp} applies.
+
+\begin{remark}
+List the support, reference measure, and actual constrained averages before recognizing a familiar distribution. A different density coordinate changes differential entropy by a Jacobian term, as in Chapter~\ref{chap:l06-inference}. An entropy argument selects a model under stated information. Agreement with a histogram alone gives limited evidence for any one microscopic mechanism.
+\end{remark}
+
+\section{Random walks with fixed and random jump times}
+\label{sec:l07-random-walk}
+
+A molecule's one-dimensional displacement is a useful model for motion along a track. The same mathematics can describe changes to a molecular inventory, with a right step for synthesis and a left step for clearance. Start with an unbiased walk, where the timing and direction can be specified separately.
+
+Let $L$ be the step length and $\beta$ the total step frequency. In a clocked walk, there are $n=\lfloor\beta t\rfloor$ steps after time $t$, and $X(t)=L\sum_{i=1}^n S_i$, with independent signs $S_i=\pm1$ of equal probability. Each has mean zero and variance one, so cross terms in the square average to zero and $\mathbb E[X]=0$, $\operatorname{Var}(X)=L^2n$. In a continuous-time walk, assign independent rates $\beta/2$ to right and left events. Then $X(t)=L[N_+(t)-N_-(t)]$, with independent Poisson counts, each of mean $\beta t/2$. The means subtract and the variances add:
+\begin{equation}
+ \mathbb E[X(t)]=0,\qquad
+ \operatorname{Var}(X(t))=L^2\beta t=2Dt,\qquad
+ D=\frac{L^2\beta}{2}.
+ \label{eq:l07-diffusion}
+\end{equation}
+The same variance follows by conditioning on the total Poisson count, since given $n$ jumps the variance is $L^2n$ and the conditional mean is zero. The diffusion coefficient $D$ has units of length squared per time. Zero mean signed displacement is compatible with a growing root-mean-square displacement, $L\sqrt{\beta t}$.
+
+At the exact tick times the clocked model has the same variance as the continuous-time model. The waiting times differ: they are fixed at $1/\beta$ in one and exponential with mean $1/\beta$ in the other. The clocked walk can reach only sites whose parity matches $n$. The random-time walk has a positive probability $\ee^{-\beta t}$ of taking no steps by $t$ and can reach sites of either parity. Many independent jumps yield an approximately Gaussian position on scales large compared with $L$. Observing variance proportional to time identifies diffusive scaling, while short-time event data can distinguish the clocks.
+
+\section{A Markov state for synthesis and clearance}
+\label{sec:l07-markov}
+
+Consider mRNA made from a gene with approximately constant activity. Random transcription events add molecules, and each existing transcript can be cleared. A cell starts a time interval with some copy number $\ell$. More transcripts give more opportunities for clearance in that interval. This dependence on the current state changes the total event rate after a jump.
+
+\begin{definition}{Markov property and propensities}{l07-markov}
+For a chosen state $Y(t)$, the Markov property means that the conditional law of a future state given the full observed past through $t$ depends on that past through $Y(t)$ alone. In a time-homogeneous jump model, channel $r$ has propensity $a_r(y)$ at state $y$, meaning its probability to fire in the next $\Delta t$ is $a_r(y)\Delta t+o(\Delta t)$. Each channel has a specified change of state. For a molecular network the state may be a vector of copy numbers and each change a stoichiometric vector.
+\end{definition}
+
+Choosing the state is part of modeling. In mechanics, position and momentum together specify the evolution for known deterministic forces. A position trace by itself can hide momentum. In a two-stage dwell, the known stage predicts the next hidden transition, whereas the elapsed time since the last visible event can affect the predicted time to the next visible event. A promoter that switches slowly may likewise require its activity to be included as a state variable. A Markov chain can have exponential holding times at each fixed state with different rates across states. State-dependent holding rates generally produce jump counts with different statistics from a homogeneous Poisson process. A Markov description in general also includes continuous-state diffusions, whose paths need no jump holding times.
+
+\subsection{The immigration--death model}
+\label{subsec:l07-immigration-death}
+
+Write $\varnothing\xrightarrow{\beta_s}X$ for synthesis and $X\xrightarrow{k_\phi}\varnothing$ for clearance. The synthesis propensity $\beta_s$ has units of events per time. The per-molecule clearance hazard $k_\phi$ has units of inverse time. With $\ell$ molecules, the races among $\ell$ independent clearance clocks add to give the total clearance propensity $k_\phi\ell$. The channels and their effects are illustrated in Figure~\ref{fig:l07-birth-death}. The synthesis clock has the same rate at every state, while clearance has rate zero at $\ell=0$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.7cm,y=1cm,every node/.style={font=\small}]
+ \node[circle,draw=primary,minimum size=9mm] (left) at (0,0) {$\ell-1$};
+ \node[circle,draw=primary,fill=primary!8,minimum size=9mm] (mid) at (1,0) {$\ell$};
+ \node[circle,draw=primary,minimum size=9mm] (right) at (2,0) {$\ell+1$};
+ \draw[->,thick,primary] (left) to[bend left=24] node[above] {$\beta_s$} (mid);
+ \draw[->,thick,primary] (mid) to[bend left=24] node[above] {$\beta_s$} (right);
+ \draw[->,thick,accent] (mid) to[bend left=24] node[below] {$k_\phi\ell$} (left);
+ \draw[->,thick,accent] (right) to[bend left=24] node[below] {$k_\phi(\ell+1)$} (mid);
+\end{tikzpicture}
+\caption{Transitions between adjacent copy numbers for $\ell\ge1$. Each arrow carries the rate evaluated at its departure state. State zero has only the synthesis transition.}
+\label{fig:l07-birth-death}
+\end{figure}
+
+For $Y(t)=\ell$, the short-time transition probabilities are
+\begin{equation}
+ \Pr(Y(t+\Delta t)=m\mid Y(t)=\ell)=
+ \begin{cases}
+  \beta_s\Delta t+o(\Delta t), & m=\ell+1,\\
+  k_\phi\ell\Delta t+o(\Delta t), & m=\ell-1,\ \ell\ge1,\\
+  1-(\beta_s+k_\phi\ell)\Delta t+o(\Delta t), & m=\ell,\\
+  o(\Delta t), & \text{otherwise}.
+ \end{cases}
+ \label{eq:l07-short-transition}
+\end{equation}
+The allowed targets are nonnegative integers. For a small finite step the first-order description requires $(\beta_s+k_\phi\ell)\Delta t\ll1$. The no-event term is the complement of the two jump probabilities to first order. It accounts for nearly all probability as $\Delta t\to0$.
+
+\subsection{Ensemble mean and relaxation}
+\label{subsec:l07-mean}
+
+In the state $\ell$, the conditional change has mean $(+1)\beta_s\Delta t+(-1)k_\phi\ell\Delta t+o(\Delta t)$. Averaging over $\ell$ and dividing by $\Delta t$ gives an exact equation for the ensemble mean $M(t)=\mathbb E[Y(t)]$ in this linear model:
+\begin{align}
+ \dot M&=\beta_s-k_\phi M,\qquad
+ M_*=\frac{\beta_s}{k_\phi},\qquad k_\phi>0,\notag\\
+ \frac{\dd}{\dd t}(M-M_*)&=-k_\phi(M-M_*),
+ &\boxed{M(t)=M_*+[M(0)-M_*]\ee^{-k_\phi t}.}
+ \label{eq:l07-mean}
+\end{align}
+The second line follows by solving the homogeneous equation for the deviation from the fixed point. The equilibrium mean has units of copy number and $1/k_\phi$ is the relaxation time. At $k_\phi=0$ the mean instead increases as $M(0)+\beta_s t$. At $\beta_s=0$ it decays purely by clearance, and zero is absorbing.
+
+A deterministic rate equation for a continuous copy number gives the same curve because the propensities close after taking the mean. Individual cells still follow staircases, and can wander above or below the mean. With a nonlinear propensity, for instance one proportional to $Y(Y-1)$, its mean requires a second moment. Replacing it by a function of $M$ alone then needs an approximation. Stability also depends on the full drift $\text{birth rate}-\text{death rate}$. For equal powers of copy number, coefficients can decide its sign. For instance, adding a linear birth term $b\ell$ to synthesis leaves mean relaxation when $b<k_\phi$.
+
+\section{Gillespie's direct method}
+\label{sec:l07-gillespie}
+
+A small fixed time step spends most updates waiting and must be adjusted as propensities change. An event-driven simulation samples the time and identity of the next reaction directly. At state $\ell$, the rates in \eqref{eq:l07-short-transition} stay fixed until the next jump, so the competing clocks calculation in \eqref{eq:l07-race} applies with $a_0=\beta_s+k_\phi\ell$.
+
+\begin{proposition}{One exact simulation update}{l07-gillespie}
+Let $a_0(y)=\sum_r a_r(y)>0$ for the current state $y$. For independent $U_1,U_2$ uniform on $(0,1)$, draw
+\begin{equation}
+ \boxed{\tau=-\frac{\ln U_1}{a_0(y)},\qquad
+ J=\min\!\left\{r:\ \frac{\sum_{j=1}^{r}a_j(y)}{a_0(y)}>U_2\right\}.}
+ \label{eq:l07-gillespie}
+\end{equation}
+Advance time by $\tau$ and apply the state change of reaction $J$.
+\end{proposition}
+
+The survival of the sampled wait is $\Pr(\tau>t)=\Pr(U_1<\ee^{-a_0 t})=\ee^{-a_0t}$. The interval of $U_2$ selecting a channel has width $a_r/a_0$, so the two draws reproduce \eqref{eq:l07-race}. This update samples the continuous-time jump model exactly under its well-mixed, time-homogeneous assumptions.
+
+\subsubsection*{Simulating a trajectory and its ensemble}
+
+\begin{enumerate}
+\item Start at the prescribed time and state. Evaluate all current propensities and sum them. If the sum is zero, the state is absorbing.
+\item Draw the waiting time and reaction label by \eqref{eq:l07-gillespie}. If the sampled event is beyond the observation horizon, retain the current state through that horizon.
+\item Apply the jump and recalculate propensities before the next draw. At zero copies, clearance has zero weight.
+\item Repeat for independent trajectories and average their states at the \emph{same physical times}, carrying each state's value between its jumps. For this model, the mean should approach \eqref{eq:l07-mean}. At fixed $\ell$, test the conditional mean wait $1/a_0$ and the fraction of reaction labels against their predicted values.
+\end{enumerate}
+
+Successive events in one trajectory are sequential because the new rates depend on the outcome of the preceding draw. Independent trajectories can be run in parallel. When propensities are large, the method can be expensive because it still processes every event.
+
+\begin{example}{Simulating one reaction}{l07-gillespie-step}
+Suppose $\beta_s=\SI{2}{\per\minute}$, $k_\phi=\SI{0.5}{\per\minute}$, and $\ell=6$. The total rate is $2+3=\SI{5}{\per\minute}$. With illustrative draws $U_1=0.5$ and $U_2=0.60$, the wait is $(\ln2)/5\simeq\SI{0.139}{\minute}$. The interval for synthesis ends at $2/5$, so clearance fires and the count becomes $5$. The new total rate is \SI{4.5}{\per\minute}. The mean for trajectories starting at six is $4+2\ee^{-k_\phi t}$, which predicts relaxation toward four even though some trajectories initially jump upward.
+\end{example}
+
+\begin{remark}
+The propensity $k_\phi\ell$ already sums over all $\ell$ molecules. Using $k_\phi$ for the whole clearance channel loses this factor. The sum of current propensities determines \emph{when} a reaction occurs, and their normalized ratios determine \emph{which} reaction occurs. The same uniform draw in both steps would introduce dependence that is absent in the conditional race.
+\end{remark}
+
+\section{The master equation for copy-number probabilities}
+\label{sec:l07-master}
+
+A trajectory gives one sequence of copy numbers. To predict, for example, the fraction of cells with no transcripts at time $t$, follow the full distribution. Let $P_\ell(t)=\Pr(Y(t)=\ell)$ and set $P_{-1}=0$ at the lower boundary.
+
+\begin{proposition}{Probability balance for adjacent states}{l07-master}
+The immigration--death probabilities satisfy
+\begin{equation}
+ \boxed{\frac{\dd P_\ell}{\dd t}
+   =\beta_sP_{\ell-1}+k_\phi(\ell+1)P_{\ell+1}
+    -(\beta_s+k_\phi\ell)P_\ell,\qquad \ell\ge0.}
+ \label{eq:l07-master}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Condition on the state at time $t$. At order $\Delta t$ one can arrive in $\ell$ by synthesis from $\ell-1$, by clearance from $\ell+1$, or by staying in $\ell$:
+\begin{align}
+ P_\ell(t+\Delta t)
+ &=\beta_s\Delta t\,P_{\ell-1}(t)
+  +k_\phi(\ell+1)\Delta t\,P_{\ell+1}(t)\notag\\
+ &\quad+[1-(\beta_s+k_\phi\ell)\Delta t]P_\ell(t)
+  +o(\Delta t).
+ \label{eq:l07-master-step}
+\end{align}
+Subtract $P_\ell(t)$ and divide by $\Delta t$ before taking the limit. The incoming removal term uses the rate at $\ell+1$, where the jump starts. At $\ell=0$ this gives $\dot P_0=k_\phi P_1-\beta_sP_0$. Each outgoing flux appears with a plus sign at its neighboring state. In particular, summing over $\ell\ge0$ and shifting indices cancels total synthesis inflow with total synthesis outflow, and total clearance inflow with total clearance outflow. Hence $\sum_{\ell\ge0}P_\ell=1$ is preserved.
+\end{proof}
+
+A useful rewrite is $\dot P_\ell=J_{\ell-1/2}-J_{\ell+1/2}$ with $J_{\ell+1/2}=\beta_s P_\ell-k_\phi(\ell+1)P_{\ell+1}$ the net probability current toward larger counts and $J_{-1/2}=0$. Multiplying by $\ell$ and summing gives $\dot M=\sum_{\ell\ge0}J_{\ell+1/2}=\beta_s-k_\phi M$ by shifting the incoming-current index. For a known starting count $\ell_0$, set $P_\ell(0)=1$ at $\ell=\ell_0$ and zero elsewhere. For example, from $\ell_0=0$ the master equation gives $\dot P_0(0)=-\beta_s$, $\dot P_1(0)=\beta_s$, and zero initial slopes elsewhere. Those slopes reproduce the short-time jump law at the boundary. Solving for the full distribution is the next step after the balance equation.
+
+\subsection{Continuum approximation and its range}
+\label{subsec:l07-fokker-planck}
+
+The lecture previewed the Fokker--Planck equation. To show the origin of its two terms, let $x$ be a continuous proxy for copy number or concentration, with each reaction changing $x$ by $\pm\delta$. Let $p(x,t)$ be a smooth density interpolating the lattice masses divided by $\delta$. Define $F_\pm(x)=a_\pm(x)p(x,t)$, where $a_\pm$ are the two propensities expressed in the coordinate $x$. Away from the boundary, the incoming terms are $F_+(x-\delta)$ and $F_-(x+\delta)$. Expanding both through second order gives
+\begin{align}
+ \partial_t p
+ &\simeq-\delta\,\partial_x(F_+-F_-)
+       +\frac{\delta^2}{2}\,\partial_x^2(F_++F_-)\notag\\
+ &= -\partial_x(Ap)+\tfrac12\partial_x^2(Bp),&
+ A&=\delta(a_+-a_-),\qquad B=\delta^2(a_++a_-).
+ \label{eq:l07-fokker-planck}
+\end{align}
+The zero-order terms cancel the two outgoing terms. The odd Taylor term subtracts the opposing jump fluxes and gives drift $A$. The even term adds them and gives the variance rate $B\ge0$. Their units are $x$ per time and $x^2$ per time. In the unbiased walk $A=0$ and $B=L^2\beta=2D$, so the continuum limit is the diffusion equation, with the same variance growth as \eqref{eq:l07-diffusion}.
+
+For the copy number, $\delta=1$ and the approximation assumes smooth variation over several lattice spacings. Taylor expansion acts on the rate times the probability density, so state-dependent rates stay inside the derivatives. The discrete equation tracks the hard boundary and exact probabilities of low copy numbers directly. A continuum model needs a suitable boundary condition, such as zero probability flux at a reflecting boundary. In the Kramers--Moyal expansion the second-order truncation has the diffusion form. Pawula's theorem explains why keeping a finite number of higher orders in a genuine truncation generally fails to preserve nonnegative probabilities. The exact finite-jump dynamics remain available through \eqref{eq:l07-master}.
+
+\Needspace{7\baselineskip}
+\section*{Summary and exam checks}
+
+\begin{itemize}
+\item An exponential is a law for an elapsed time and a Poisson distribution is a law for a count in a fixed window. Their parameters are linked through the common event rate.
+\item Independent retention multiplies a Poisson rate and independent superposition adds rates. A mandatory sequence adds waits, while a race ends at the first completed wait.
+\item Maximum entropy starts with a specified support, reference measure, and constraints. Check normalization and compute the constrained moments in the resulting density.
+\item Identify the state before writing rates. The ensemble mean closes for linear synthesis and clearance, while the master equation propagates the entire probability mass function.
+\item In a master equation, evaluate each incoming rate at its departure state and check probability conservation. For the continuum limit, signed jump increments set drift and squared increments set diffusion.
+\end{itemize}
+
+\section*{Further Reading}
+
+\begin{itemize}
+\item Amir Erez, \textit{Physical Models of Biological Systems}, course notes (\texttt{models-notes-2026.pdf}), Sections 7.2--7.5 and 7.7--7.8 on event processes and maximum entropy, and Sections 8.1 and 8.3--8.6 on random walks and molecular populations.
+\item A. Yildiz et al., \textit{Science} \textbf{300}, 2061--2065 (2003), especially Figures 1 and 6 for dye geometry and dwell-time data. \href{https://doi.org/10.1126/science.1084398}{Myosin V Walks Hand-Over-Hand}.
+\item D. T. Gillespie, \textit{Journal of Computational Physics} \textbf{22}, 403--434 (1976). \href{https://doi.org/10.1016/0021-9991(76)90041-3}{Stochastic time evolution of coupled chemical reactions}.
+\item R. F. Pawula, \textit{Physical Review} \textbf{162}, 186--188 (1967). \href{https://doi.org/10.1103/PhysRev.162.186}{Approximation of the Linear Boltzmann Equation by the Fokker--Planck Equation}.
+\end{itemize}
