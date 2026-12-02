@@ -1,5 +1,5 @@
 % Course cover: generated cell illustration and two real scientific photographs.
-% Image provenance and reuse terms: Lecture_Summaries/cover_image_sources.md.
+% Image provenance and reuse terms: Lecture_Summaries/cover_assets/cover_image_sources.md.
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
@@ -24,16 +24,16 @@
   {Lecture summaries \enspace\textbullet\enspace Exam revision};
 % Native 1024 x 1536 illustration: 55 mm tall gives approximately 709 ppi.
 \node[inner sep=0pt] at ([xshift=50mm,yshift=-140mm]current page.north west)
-  {\includegraphics[height=55mm]{Lecture_Summaries/cover_biological_systems.png}};
+  {\includegraphics[height=55mm]{Lecture_Summaries/cover_assets/cover_biological_systems.png}};
 % Original branching-colony photograph supplied by the user; no recoloring.
 \node[inner sep=0pt] at ([xshift=105mm,yshift=-140mm]current page.north west)
-  {\includegraphics[width=50mm]{Lecture_Summaries/cover_branching_colony.jpg}};
+  {\includegraphics[width=50mm]{Lecture_Summaries/cover_assets/cover_branching_colony.jpg}};
 % Layout-only square crop of the original NOAA photograph; no recoloring.
 \begin{scope}
 \clip ([xshift=135mm,yshift=-115mm]current page.north west)
   rectangle ([xshift=185mm,yshift=-165mm]current page.north west);
 \node[inner sep=0pt] at ([xshift=160mm,yshift=-140mm]current page.north west)
-  {\includegraphics[height=50mm]{Lecture_Summaries/cover_plankton.jpg}};
+  {\includegraphics[height=50mm]{Lecture_Summaries/cover_assets/cover_plankton.jpg}};
 \end{scope}
 \foreach \x/\caption in {50/Cellular mechanisms,105/Microbial populations,160/Phytoplankton}
   \node[text=white!85,font=\small\sffamily]
