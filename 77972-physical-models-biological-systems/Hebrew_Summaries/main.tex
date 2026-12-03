@@ -1,5 +1,6 @@
 \documentclass[11pt,a4paper,openany]{book}
 \usepackage{hebrew_notes}
+\graphicspath{{../Lecture_Summaries/}}
 
 \title{מודלים פיזיקליים של מערכות ביולוגיות\\{\large סיכומי הרצאות ותרגול -- קורס 77972}}
 \author{ערן ריחני \and מרצה: ד"ר אמיר ארז}
@@ -29,7 +30,7 @@
 
 % Micrograph / Illustration
 \node[inner sep=0pt] at ([xshift=0mm,yshift=-136mm]current page.north)
-  {\includegraphics[height=50mm]{figures/cover_biological_systems.png}};
+  {\includegraphics[height=50mm]{../Lecture_Summaries/cover_assets/cover_biological_systems.png}};
 
 \node[anchor=north east,text=primary,font=\Large\bfseries\hebrewfont]
   at ([xshift=-25mm,yshift=-195mm]current page.north east)
@@ -66,5 +67,9 @@
 \input{Lec02_Kinetics_and_Information}
 \input{Lec03_Discrete_Distributions_and_Luria_Delbruck}
 \input{Lec04_Mutation_Rates_and_Diversity}
+\input{Lec05_Continuous_Distributions_and_PCA}
+\input{Lec06_Likelihood_Localization_and_Poisson_Processes}
+
+\input{Lec07_Stochastic_Kinetics_and_Master_Equations}
 
 \end{document}

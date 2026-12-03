@@ -1,0 +1,171 @@
+{
+ "11": {
+  "start": 0,
+  "end": 1182,
+  "chapter": "Why model living systems?",
+  "heading": "A level can hide a flow"
+ },
+ "12": {
+  "start": 1182,
+  "end": 2296,
+  "chapter": "Why model living systems?",
+  "heading": "Life changes its surroundings"
+ },
+ "13": {
+  "start": 2296,
+  "end": 3470,
+  "chapter": "Why model living systems?",
+  "heading": "A cell is an open system"
+ },
+ "21": {
+  "start": 3470,
+  "end": 4579,
+  "chapter": "What mathematical models give us",
+  "heading": "From assumptions to consequences"
+ },
+ "22": {
+  "start": 4579,
+  "end": 5525,
+  "chapter": "What mathematical models give us",
+  "heading": "Consistency"
+ },
+ "23": {
+  "start": 5525,
+  "end": 6447,
+  "chapter": "What mathematical models give us",
+  "heading": "Prediction and intuition"
+ },
+ "24": {
+  "start": 6447,
+  "end": 7482,
+  "chapter": "What mathematical models give us",
+  "heading": "Inference"
+ },
+ "31": {
+  "start": 7482,
+  "end": 8392,
+  "chapter": "Choosing a scale and testing a model",
+  "heading": "Choose the level of description"
+ },
+ "32": {
+  "start": 8392,
+  "end": 9342,
+  "chapter": "Choosing a scale and testing a model",
+  "heading": "Space, noise, and individuals"
+ },
+ "33": {
+  "start": 9342,
+  "end": 10183,
+  "chapter": "Choosing a scale and testing a model",
+  "heading": "A pattern can forecast"
+ },
+ "34": {
+  "start": 10183,
+  "end": 11157,
+  "chapter": "Choosing a scale and testing a model",
+  "heading": "The modelling cycle"
+ },
+ "41": {
+  "start": 11157,
+  "end": 12049,
+  "chapter": "The leaky container",
+  "heading": "Conservation and steady state"
+ },
+ "42": {
+  "start": 12049,
+  "end": 13079,
+  "chapter": "The leaky container",
+  "heading": "Why flow depends on the level"
+ },
+ "43": {
+  "start": 13079,
+  "end": 14205,
+  "chapter": "The leaky container",
+  "heading": "Solving for the relaxation"
+ },
+ "44": {
+  "start": 14205,
+  "end": 15264,
+  "chapter": "The leaky container",
+  "heading": "Same level, different timescale"
+ },
+ "51": {
+  "start": 15264,
+  "end": 16374,
+  "chapter": "A perturbation reveals HIV turnover",
+  "heading": "The untreated plateau"
+ },
+ "52": {
+  "start": 16374,
+  "end": 17461,
+  "chapter": "A perturbation reveals HIV turnover",
+  "heading": "What the intervention changes"
+ },
+ "53": {
+  "start": 17461,
+  "end": 18547,
+  "chapter": "A perturbation reveals HIV turnover",
+  "heading": "What the assay counts"
+ },
+ "54": {
+  "start": 18547,
+  "end": 19642,
+  "chapter": "A perturbation reveals HIV turnover",
+  "heading": "Selection and rebound"
+ },
+ "61": {
+  "start": 19642,
+  "end": 20732,
+  "chapter": "Build and solve the two-population model",
+  "heading": "Two populations, three flows"
+ },
+ "62": {
+  "start": 20732,
+  "end": 21887,
+  "chapter": "Build and solve the two-population model",
+  "heading": "The source runs down"
+ },
+ "63": {
+  "start": 21887,
+  "end": 22870,
+  "chapter": "Build and solve the two-population model",
+  "heading": "Make the left side a product"
+ },
+ "64": {
+  "start": 22870,
+  "end": 23914,
+  "chapter": "Build and solve the two-population model",
+  "heading": "Integrate and apply the initial condition"
+ },
+ "65": {
+  "start": 23914,
+  "end": 25048,
+  "chapter": "Build and solve the two-population model",
+  "heading": "The equal-rate limit"
+ },
+ "71": {
+  "start": 25048,
+  "end": 26107,
+  "chapter": "Read the curve and revise the model",
+  "heading": "Why the curve starts flat"
+ },
+ "72": {
+  "start": 26107,
+  "end": 27054,
+  "chapter": "Read the curve and revise the model",
+  "heading": "The slow process sets the tail"
+ },
+ "73": {
+  "start": 27054,
+  "end": 28166,
+  "chapter": "Read the curve and revise the model",
+  "heading": "One curve, two assignments"
+ },
+ "74": {
+  "start": 28166,
+  "end": 29236,
+  "chapter": "Read the curve and revise the model",
+  "heading": "How the model meets the data"
+ },
+ "_total": 29284
+}

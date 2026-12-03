@@ -1,0 +1,343 @@
+% Course: 77972 -- Physical Models of Biological Systems
+% Academic year: 2026--2027 | Semester: A
+% Document chapter: 6
+% Lecture date: 2026-11-24
+% Title: נראות, לוקליזציה מולקולרית ותהליכי פואסון
+% Lecturer: Dr. Amir Erez
+% Summarizer: AI Agent
+% Prepared: 2026-11-25
+% Primary sources: Lecture Transcripts/77972_2026-11-24_שעור_א.md
+% Source URL: https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=dbf71260-2068-47fb-8490-b503006833c2
+% Supporting source: Lecture_Summaries/Lec06_Likelihood_Localization_and_Poisson_Processes.tex (English edition).
+
+\chapter{נראות, לוקליזציה מולקולרית ותהליכי פואסון}\label{chap:he06}
+\noindent\textbf{הרצאה 6 \enspace|\enspace 24 בנובמבר 2026}
+
+תנוחת גופה של תולעת זוחלת, מיקומו של פלואורופור יחיד וקצב הצעידה של מנוע מולקולרי הם גדלים פיזיקליים החבויים מאחורי מדידות רועשות ורב-ממדיות. הרצאה זו מראה כיצד לבחור מערכת קואורדינטות מתאימה לנתונים (הן באמצעות PCA והן בטרנספורמציות לוגריתמיות), כיצד לאמוד פרמטרים פיזיקליים ולהעריך את אי-הוודאות שלהם באמצעות פונקציית הנראות (Likelihood), וכיצד להפוך סדרת צעדים של מנוע מיוזין-V למודל סטוכסטי בר-בחינה של תהליך פואסון.
+
+\subsection*{מטרות הלמידה}
+\begin{itemize}
+\item לשחזר תנוחה של תולעת \textit{C. elegans} מתוך רכיבים ראשיים (Eigenworms) ולפרש את הפאזה והמהירות הזוויתית של מחזור הזחילה.
+\item לבצע התמרת קואורדינטות על פונקציית צפיפות הסתברות בעזרת היעקוביאן, ולהסביר מדוע חיתוכים (gates) בציטומטריית זרימה המבוססים על מינימום עלולים להיות תלויים בסקלת ההצגה.
+\item לגזור אומדי נראות מרבית (MLE) עבור התפלגות ברנולי והתפלגות גאוסית, לכמת את דיוק האומדן ולהבחין בין רווח סמך תדירותי לרווח אמינות בייסיאני.
+\item להסביר כיצד מתאפשרת לוקליזציה בדיוק ננומטרי מתוך כתם אופטי רחב גבול-עקיפה, ולגזור את שיטת הריבועים הפחותים מתוך מודל רעש גאוסי.
+\item לגזור התפלגות זמני המתנה מעריכית מגבול של ניסויים גאומטריים בדידים, ולקשר את אותו תהליך אירועים להתפלגות פואסון של ספירות ולמהירות הממוצעת של מנוע מולקולרי.
+\end{itemize}
+
+\section{תולעים עצמיות (Eigenworms) והגאומטריה של הזחילה}
+\label{sec:he06-eigenworms}
+
+סגמנטציה של קו האמצע של התולעת \textit{Caenorhabditis elegans} במהלך זחילה מניבה מדידות רבות בכל פריים וידאו. מקטעים שכנים נוטים להתכופף יחד, וגל הכיפוף נע לאורך הגוף. מטריצת השונות המשותפת (covariance) של זוויות המשיק מודדת עד כמה ניתן לתאר תנועה מתואמת זו באמצעות מספר קטן של משתני צורה.
+
+יהי \(s_i \in [0,1]\) אורך הקשת המנורמל של מקטע \(i\), יהי \(t_n\) זמן הפריים ה-\(n\), ותהי \(\theta(s_i, t_n)\) זווית המשיק ברדיאנים. כדי לבודד את צורת הגוף מהאוריינטציה הכללית במעבדה, מחסירים בכל פריים את הזווית הממוצעת לאורך הגוף, ולאחר מכן מחסירים עבור כל מקטע את הממוצע שלו על פני \(N\) הפריימים. נסמן את הזווית הממורכזת המתקבלת ב-\(q_i(t_n)\). מטריצת השונות המשותפת בין המקטעים היא:
+\begin{equation}\label{eq:he06-worm-cov}
+C_{ij} = \frac{1}{N}\sum_{n=1}^{N} q_i(t_n) q_j(t_n).
+\end{equation}
+לאיברי האלכסון \(C_{ii}\) יחידות של זווית בריבוע, והם מבטאים את השונות של כל מקטע. האיברים שמחוץ לאלכסון מתארים כיפוף מתואם בין מקטעים שונים; חלוקה ב-\(\sqrt{C_{ii}C_{jj}}\) נותנת את מקדם המתאם חסר הממדים.
+
+\begin{definition}{תולעים עצמיות (Eigenworms)}{he06-eigenworms}
+הווקטורים העצמיים האורתונורמליים \(\mathbf{u}_\alpha\) של מטריצת השונות המשותפת \(C\), המסודרים לפי ערכים עצמיים יורדים \(\lambda_\alpha\), נקראים \textbf{אופני תנוחה} או \textbf{תולעים עצמיות}. האמפליטודה של כל אופן בזמן \(t\) היא \(a_\alpha(t) = \mathbf{u}_\alpha^\top \mathbf{q}(t)\). בשימור \(m\) אופנים ראשונים מתקבלים השחזור ושיעור השונות המוסברת:
+\begin{equation}\label{eq:he06-worm-recon}
+\widehat{\mathbf{q}}_m(t) = \sum_{\alpha=1}^{m} a_\alpha(t)\mathbf{u}_\alpha,
+\qquad
+R_m = \frac{\sum_{\alpha=1}^{m}\lambda_\alpha}{\sum_{\alpha}\lambda_\alpha}.
+\end{equation}
+כדי לצייר את התנוחה המלאה מוסיפים בחזרה את הצורה הממוצעת, ומוסיפים את זווית האוריינטציה הכללית אם נדרש שחזור במערכת המעבדה.
+\end{definition}
+
+השונות המשותפת של האמפליטודות מקיימת \(\mathbb{E}[a_\alpha a_\gamma] = \mathbf{u}_\alpha^\top C \mathbf{u}_\gamma = \lambda_\gamma \delta_{\alpha\gamma}\). בזכות האורתונורמליות, שגיאת הריבוע הממוצעת של השמטת שאר האופנים שווה בדיוק לסכום \(\sum_{\alpha > m}\lambda_\alpha\), ולכן שמירת האופנים בעלי הערכים העצמיים הגדולים ביותר ממזערת את אובדן המידע מבין כל ההטלות הליניאריות מדרגה \(m\). שמירת כל האופנים היא סיבוב טהור של מערכת הצירים, בעוד שהלבנה (whitening) הייתה מחלקת כל אמפליטודה ב-\(\sqrt{\lambda_\alpha}\) ומשנה את השונויות.
+
+Stephens et al. מצאו כי ארבע תולעים עצמיות ראשונות מסבירות כ-\(95\%\) מהשונות בתנוחת התולעת. במהלך זחילה, שתי האמפליטודות הראשונות \((a_1(t), a_2(t))\) מתוות מסלול מעגלי בקירוב, המייצג גל נודד לאורך הגוף. ניתן להגדיר פאזת זחילה ומהירות זוויתית:
+\begin{equation}\label{eq:he06-worm-phase}
+\phi(t) = \operatorname{atan2}\bigl(a_2(t), a_1(t)\bigr),
+\qquad
+\omega(t) = \frac{\dd\phi_{\mathrm{unwrapped}}}{\dd t}.
+\end{equation}
+לדוגמה, תנועה \((a_1, a_2) = A(\cos\omega_0 t, \sin\omega_0 t)\) משלימה מחזור צורה בכל \(2\pi/|\omega_0|\). סימן המהירות הזוויתית מבחין בין זחילה קדימה לאחורה (לאחר כיול בחירת הסימן של האופנים), והאופן השלישי מתאר כיפופים חדים בעת פניות. הפאזה עצמה אינה יציבה סמוך לראשית \((a_1, a_2) \approx (0,0)\).
+
+\begin{remark}
+הצלחת ה-PCA בזחילת \textit{C. elegans} אינה מובטחת לכל מערכת ביולוגית: היא משקפת תיאור ליניארי קומפקטי של התנוחה (לתולעת כ-300 נוירונים בלבד), אך בתוך המרחב הדו-ממדי התנועה עדיין מתנהלת על גבי מסלול עקום (מעגל). במערכות מורכבות יותר (כגון התנהגות זבוב) נדרשות לעיתים שיטות לא-ליניאריות להורדת ממד.
+\end{remark}
+
+\section{שינוי קואורדינטות ושימור הסתברות}
+\label{sec:he06-jacobian}
+
+מכשירי ציטומטריית זרימה מודדים עוצמת פלואורסצנציה \(I\) של תאים בודדים על פני כמה סדרי גודל. מטעמי נוחות נהוג להציג היסטוגרמות בקואורדינטה לוגריתמית \(y = \ln(I/I_0)\) (עבור ערך ייחוס \(I_0 > 0\)) עם תאים (bins) בעלי רוחב אחיד ב-\(y\). תאים שווים ב-\(y\) מכסים מרווחים ההולכים וגדלים אקספוננציאלית ב-\(I\), ולכן גובהם מערבב את צפיפות האירועים עם שינוי רוחב התא.
+
+\begin{proposition}{שימור הסתברות תחת התמרת משתנים}{he06-jacobian}
+תהי \(y = g(x)\) פונקציה גזירה ומונוטונית עם נגזרת שונה מאפס בתחום הרלוונטי. צפיפויות ההסתברות מקיימות:
+\begin{equation}\label{eq:he06-jacobian}
+\boxed{p_Y(y) = p_X\bigl(g^{-1}(y)\bigr)\left|\frac{\dd g^{-1}}{\dd y}\right|
+= \left.\frac{p_X(x)}{|g'(x)|}\right|_{x=g^{-1}(y)}.}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+מרווח אינפיניטסימלי \([y, y+\dd y]\) הוא התמונה של מרווח ברוחב \(|\dd x| = |\dd y / g'(x)|\). שני המרווחים מכילים בדיוק את אותם מאורעות, ולכן מתקיים שימור הסתברות: \(p_Y(y)|\dd y| = p_X(x)|\dd x|\). חלוקה ב-\(|\dd y|\) מניבה ישירות את \eqref{eq:he06-jacobian}. הערך המוחלט נדרש למקרה שההתמרה הופכת כיוון.
+\end{proof}
+
+היעקוביאן משנה את המשקל ליחידת קואורדינטה תוך שמירה על ההסתברות של מרווחים מתאימים. עבור הטרנספורמציה הלוגריתמית \(y = \ln(I/I_0)\), מתקיים \(\dd y/\dd I = 1/I\), ולכן:
+\begin{align}
+p_Y(y) &= I\, p_I(I), \qquad p_I(I) = \frac{p_Y(\ln(I/I_0))}{I},
+\label{eq:he06-log-density}\\
+\frac{\dd p_I}{\dd I} &= \frac{p_Y'(y) - p_Y(y)}{I^2}.
+\label{eq:he06-log-modes}
+\end{align}
+נקודת קיצון של \(p_Y\) מקיימת \(p_Y'(y)=0\), ואילו נקודת קיצון בצפיפות הליניארית \(p_I\) מקיימת \(p_Y'(y) = p_Y(y)\). כתוצאה מכך, מיקומי השיאים (modes) והמינימום בין שיאים אינם נשמרים בהכרח תחת מעבר מ-\(I\) ל-\(\ln I\). חיתוך פיזיקלי בערך נתון \(I = I_c\) מתאים בדיוק לאותם תאים כמו \(y = \ln(I_c/I_0)\), אך קביעת שער (gate) במינימום של הצפיפות המוצגת תלויה בקואורדינטה הנבחרת.
+
+\begin{example}{התפלגות לוג-נורמלית (גאוסית בסקלה לוגריתמית)}{he06-lognormal}
+תהליכים כפליים בטבע מניבים לעיתים קרובות משתנה ש-log שלו מתפלג נורמלית: \(Y = \ln(I/I_0) \sim \mathcal{N}(\mu, \sigma^2)\). הצבת היעקוביאן \eqref{eq:he06-log-density} נותנת את ההתפלגות הלוג-נורמלית:
+\begin{equation}\label{eq:he06-lognormal}
+p_I(I) = \frac{1}{I\sigma\sqrt{2\pi}}\exp\!\left[-\frac{(\ln(I/I_0)-\mu)^2}{2\sigma^2}\right], \qquad I > 0.
+\end{equation}
+נגזרת של \(\ln p_I(I_0\ee^y)\) לפי \(y\) היא \(-1 - (y-\mu)/\sigma^2\), והיא מתאפסת ב-\(y = \mu - \sigma^2\). לכן, השיא (mode) של \(p_I(I)\) נמצא ב-\(I_0\ee^{\mu-\sigma^2}\), בעוד החציון נמצא ב-\(I_0\ee^\mu\) (שכן מחצית מההסתברות ב-\(y\) היא מתחת ל-\(\mu\)). השיא מוסט כלפי ערכים נמוכים יותר, אף שהאחוזונים הועברו במדויק על ידי הטרנספורמציה.
+\end{example}
+
+\begin{remark}
+תופעה מוכרת זהה מופיעה בפיזיקה של קרינת גוף שחור: ספקטרום הקרינה ליחידת אורך גל \(\lambda = c/\nu\) וספקטרום הקרינה ליחידת תדירות \(\nu\) מגיעים לשיא באנרגיות פוטון שונות בגלל פקטור היעקוביאן \(|\dd\lambda/\dd\nu| = c/\nu^2\). בציטומטריית זרימה הראו Erez et al. כי צפיפות דו-שיאית (bimodal) בסקלה לוגריתמית (כגון מדידות ppERK) עלולה להפוך לחד-שיאית בסקלה ליניארית. הצגה בסקלה לוגריתמית מותרת ואף שימושית, אך חיתוך שרירותי במינימום והסקה על שתי תת-אוכלוסיות מחייבים תימוכין בלתי-תלויים (בקרות או מודל תערובת מנגנוני).
+\end{remark}
+
+\section{נראות, בחירת מודלים ודיוק האומדן}
+\label{sec:he06-likelihood}
+
+מודל סטוכסטי \(\mathcal{M}\) עם וקטור פרמטרים \(\boldsymbol{\theta}\) חוזה את התפלגות הנתונים \(D\). בעוד שניסוי חוזר משנה את \(D\), בתהליך ההסקה הנתונים \(D\) מוחזקים קבועים ואנו משנים את \(\boldsymbol{\theta}\).
+
+\begin{definition}{נראות ואומד נראות מרבית (MLE)}{he06-likelihood}
+פונקציית הנראות היא \(L(\boldsymbol{\theta}) = p(D \mid \boldsymbol{\theta}, \mathcal{M})\), כאשר \(p\) היא פונקציית הסתברות או צפיפות במרחב הנתונים. עבור תצפיות בלתי-תלויות בהינתן הפרמטרים, הלוג-נראות ואומד הנראות המרבית (Maximum Likelihood Estimate) הם:
+\begin{equation}\label{eq:he06-loglike}
+\ell(\boldsymbol{\theta}) = \ln L(\boldsymbol{\theta}) = \sum_{i=1}^{N} \ln p(d_i \mid \boldsymbol{\theta}, \mathcal{M}),
+\qquad
+\widehat{\boldsymbol{\theta}} = \arg\max_{\boldsymbol{\theta}} \ell(\boldsymbol{\theta}).
+\end{equation}
+\end{definition}
+
+מכיוון שהלוגריתם הוא פונקציה מונוטונית עולה, מקסימיזציה של \(L\) ושל \(\ell\) נותנות את אותו \(\widehat{\boldsymbol{\theta}}\), והמעבר לסכום מונע תת-גלישה (underflow) נומרית. טרנספורמציה הפיכה של הנתונים שאינה תלויה ב-\(\boldsymbol{\theta}\) כופלת את כל פונקציות הנראות באותו יעקוביאן התלוי בנתונים בלבד, ולכן משמרת את אומד ה-MLE ואת יחסי הנראות.
+
+\subsection*{פרמטרים, אפריורי וראיה (Evidence)}
+בגישה התדירותית (Frequentist), \(\boldsymbol{\theta}\) הוא קבוע נעלם, והאומד ורווח הסמך (Confidence Interval) משתנים על פני מדגמים חוזרים (רווח סמך של \(95\%\) מכסה את הערך האמיתי ב-\(95\%\) מהחזרות תחת הנחות הדגימה). בגישה הבייסיאנית, התפלגות אפריורית \(\pi(\boldsymbol{\theta}\mid\mathcal{M})\) מוכפלת בנראות לקבלת הפוסטריור:
+\begin{equation}\label{eq:he06-bayes}
+p(\boldsymbol{\theta} \mid D, \mathcal{M}) = \frac{L(\boldsymbol{\theta})\pi(\boldsymbol{\theta}\mid\mathcal{M})}{p(D\mid\mathcal{M})},
+\qquad
+p(D\mid\mathcal{M}) = \int L(\boldsymbol{\theta})\pi(\boldsymbol{\theta}\mid\mathcal{M})\,\dd\boldsymbol{\theta}.
+\end{equation}
+המכנה \(p(D\mid\mathcal{M})\) נקרא ה\textbf{ראיה} (evidence) למודל, והוא המאפשר השוואה בין מודלים שונים. מרווח מתוך הפוסטריור המכיל \(95\%\) מההסתברות נקרא \textbf{רווח אמינות} (Credible Interval). נרמול ישיר של \(L(\boldsymbol{\theta})\) על ידי אינטגרציה במרחב הפרמטרים שקול לבחירת אפריורי אחיד בקואורדינטות הללו, בחירה שתלויה בפרמטריזציה (למשל, התפלגות אחידה על \(\xi \in (0,1)\) אינה אחידה ב-log-odds \(u = \ln[\xi/(1-\xi)]\)).
+
+\subsection*{קניסה על גמישות יתר: AIC ו-BIC}
+הוספת פרמטרים למודל מקונן (nested) יכולה רק לשפר או לשמר את \(\ell_{\max}\). כדי למנוע התאמת יתר בהשוואת מודלים על אותם נתונים, מגדירים מדדי מידע הקונסים מודל בעל \(k\) פרמטרים ו-\(N\) תצפיות בלתי-תלויות:
+\begin{equation}\label{eq:he06-aic-bic}
+\mathrm{AIC} = 2k - 2\ell_{\max}, \qquad \mathrm{BIC} = k\ln N - 2\ell_{\max}.
+\end{equation}
+מודל בעל ערך AIC או BIC \textbf{נמוך יותר} מועדף. הוספת פרמטר משפרת את \(-2\ell_{\max}\), אך משלמת קנס של \(2\) ב-AIC ושל \(\ln N\) ב-BIC. יש להקפיד שכל המודלים המושווים מוגדרים על אותם נתונים בדיוק וכוללים את כל קבועי הנרמול הרלוונטיים.
+
+\begin{example}{השוואת שני מודלים על אותו מדגם}{he06-aic-bic}
+עבור \(N=30\) תצפיות, נשווה מודל עם \((k, \ell_{\max}) = (2, -42)\) למודל עם \((4, -39.5)\). למודל הראשון \(\mathrm{AIC} = 4 + 84 = 88\) ו-\(\mathrm{BIC} = 2\ln 30 + 84 \simeq 90.8\). למודל השני \(\mathrm{AIC} = 8 + 79 = 87\) ו-\(\mathrm{BIC} = 4\ln 30 + 79 \simeq 92.6\). השיפור של \(2.5\) בלוג-נראות מפצה על שני פרמטרים נוספים לפי AIC, אך לפי BIC (שהקנס שלו חריף יותר עבור \(N > \ee^2 \approx 7.4\)) המודל הפשוט יותר מועדף.
+\end{example}
+
+\subsection*{דוגמת ברנולי: אומדן, רווח אמינות ועקמומיות}
+נבחן \(M\) ניסויי ברנולי בלתי-תלויים עם הסתברות הצלחה \(\xi\), שבהם התקבלו \(r\) הצלחות. הנראות ונגזרות הלוג-נראות הן:
+\begin{align}
+L(\xi) &= \binom{M}{r}\xi^r(1-\xi)^{M-r}, \label{eq:he06-binom-like}\\
+\ell'(\xi) &= \frac{r}{\xi} - \frac{M-r}{1-\xi} = \frac{r - M\xi}{\xi(1-\xi)}, \notag\\
+\ell''(\xi) &= -\frac{r}{\xi^2} - \frac{M-r}{(1-\xi)^2}. \label{eq:he06-binom-curv}
+\end{align}
+עבור \(0 < r < M\), הנגזרת מתאפסת ב-\(\widehat{\xi} = r/M\) ו-\(\ell'' < 0\). תחת אפריורי אחיד על \(\xi \in [0,1]\), הפוסטריור המנורמל מתקבל מאינטגרל בטא \(B(r+1, M-r+1) = r!(M-r)!/(M+1)!\):
+\begin{equation}\label{eq:he06-beta-post}
+p(\xi \mid r, M) = (M+1)\binom{M}{r}\xi^r(1-\xi)^{M-r}.
+\end{equation}
+מכאן ניתן לחשב נומרית רווח אמינות של \(95\%\) (על ידי אינטגרציה משני צדי השיא או בין אחוזונים \(0.025\) ו-\(0.975\)).
+
+לחלופין, עבור מדגם גדול ואומדן פנימי, ניתן לפתח את \(\ell(\xi)\) לטור טיילור מסביב ל-\(\widehat{\xi}\):
+\begin{equation}\label{eq:he06-curv-gauss}
+\ell(\xi) \simeq \ell(\widehat{\xi}) + \frac{1}{2}\ell''(\widehat{\xi})(\xi - \widehat{\xi})^2
+\quad\Longrightarrow\quad
+\frac{L(\xi)}{L(\widehat{\xi})} \simeq \exp\!\left[-\frac{(\xi - \widehat{\xi})^2}{2s^2}\right],
+\qquad s^2 = -\frac{1}{\ell''(\widehat{\xi})}.
+\end{equation}
+הצבת \(r = M\widehat{\xi}\) ב-\eqref{eq:he06-binom-curv} מניבה:
+\begin{equation}\label{eq:he06-binom-sem}
+-\ell''(\widehat{\xi}) = \frac{M}{\widehat{\xi}} + \frac{M}{1-\widehat{\xi}} = \frac{M}{\widehat{\xi}(1-\widehat{\xi})},
+\qquad
+\boxed{s = \sqrt{\frac{\widehat{\xi}(1-\widehat{\xi})}{M}}.}
+\end{equation}
+זהו אומדן השגיאה התקנית (SEM) הנובע מ-\(\operatorname{Var}(r) = M\xi(1-\xi)\). רוחב אי-הוודאות קטן כמו \(M^{-1/2}\).
+
+\begin{remark}
+הצגת אומדן פרמטר ניסויי ללא שגיאה או רווח אמינות/סמך שקולה לכך שלא הוצג מידע שלם. יחד עם זאת, סמוך לקצוות (\(\widehat{\xi}=0\) או \(1\)) הקירוב הריבועי (רווח ואלד \(\widehat{\xi} \pm 1.96s\)) עלול לחרוג מהתחום \([0,1]\) או לתת רוחב אפס, ולכן במדגמים קטנים או קיצוניים יש להשתמש באינטגרציה של הפוסטריור או בבנייה המכבדת את תומך המודל.
+\end{remark}
+
+\section{לוקליזציה אופטית והתאמת עקומות (ריבועים פחותים)}
+\label{sec:he06-localization}
+
+במיקרוסקופיה אופטית, מקור נקודתי (כגון פלואורופור בודד) אינו מצטלם כנקודה חדה אלא ככתם בעל רוחב סופי הנקבע על ידי פונקציית פיזור הנקודה (Point-Spread Function, PSF). רזולוציית ריילי להפרדה בין שני מקורות בו-זמניים היא \(d_{\mathrm{R}} \simeq 0.61\lambda_0/(n\sin\alpha)\), כאשר עבור \(\lambda_0 = \SI{500}{\nano\metre}\) ומפתח נומרי \(n\sin\alpha = 1.4\) מתקבל \(d_{\mathrm{R}} \simeq \SI{218}{\nano\metre}\). אולם אם ידוע שישנו \textbf{מקור מבודד יחיד}, אין אנו מנסים להפריד שני מקורות אלא לאתר את \textbf{מרכז} הכתם שלו בדיוק גבוה בהרבה.
+
+\subsection*{נראות מרבית לכתם גאוסי (FIONA)}
+נקרב את ה-PSF המוטלת בציר אחד באמצעות גאוסיאן עם מרכז \(\mu\) ושונות \(v = \sigma^2 > 0\). בהינתן \(N\) פוטונים בלתי-תלויים המגיעים במיקומים \(x_1, \dots, x_N\) (בהזנחת רעש רקע ותנועת מקור בזמן החשיפה), הלוג-נראות היא:
+\begin{equation}\label{eq:he06-gauss-like}
+\ell(\mu, v) = -\frac{N}{2}\ln(2\pi v) - \frac{1}{2v}\sum_{i=1}^{N}(x_i - \mu)^2.
+\end{equation}
+איפוס הנגזרות החלקיות לפי \(\mu\) ולפי \(v\) נותן את אומדי ה-MLE:
+\begin{equation}\label{eq:he06-gauss-mle}
+\widehat{\mu} = \overline{x} = \frac{1}{N}\sum_{i=1}^{N} x_i,
+\qquad
+\widehat{v}_{\mathrm{ML}} = \frac{1}{N}\sum_{i=1}^{N}(x_i - \overline{x})^2.
+\end{equation}
+
+\begin{theorem}{דיוק הלוקליזציה הגאוסית}{he06-localization}
+עבור \(N\) מיקומי פוטונים בלתי-תלויים בעלי שונות משותפת \(\sigma^2\), שונות אומדן המרכז והשגיאה התקנית שלו הן:
+\begin{equation}\label{eq:he06-loc-error}
+\boxed{\operatorname{Var}(\widehat{\mu}) = \frac{\sigma^2}{N}, \qquad \operatorname{SE}(\widehat{\mu}) = \frac{\sigma}{\sqrt{N}}.}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+שונות סכום של \(N\) משתנים בלתי-תלויים היא \(N\sigma^2\); חלוקה ב-\(N\) מכפילה את השונות ב-\(1/N^2\), ומכאן \(\sigma^2/N\). לחלופין, מהעקמומיות של הלוג-נראות \eqref{eq:he06-gauss-like} מתקבל \(\partial^2\ell/\partial\mu^2 = -N/\sigma^2\), שממנו נובעת אותה שגיאה תקנית בדיוק.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{english}
+\begin{tikzpicture}[x=1.1cm,y=1.05cm]
+ \draw[->] (-2.6,0)--(2.9,0) node[right] {$x$};
+ \draw[->] (-2.6,0)--(-2.6,2.15) node[above] {relative intensity};
+ \draw[primary,very thick,domain=-2.55:2.55,samples=80]
+   plot (\x,{1.65*exp(-0.65*\x*\x)});
+ \draw[densely dashed] (0,0)--(0,1.65);
+ \draw[<->,primary] (-0.88,1.02)--(0.88,1.02)
+   node[midway,above=2pt] {$\sim 2\sigma$};
+ \fill[accent!30] (-0.17,-0.22) rectangle (0.17,-0.08);
+ \draw[accent] (0,-0.24)--(0,-0.52)
+   node[below] {center estimate $\widehat\mu$ with uncertainty $\sim\sigma/\sqrt{N}$};
+\end{tikzpicture}
+\end{english}
+\caption{המחשה סכמטית של פונקציית פיזור הנקודה (PSF) של פולט מבודד. רוחב התפלגות הפוטונים הוא מסדר \(\sigma\) (כ-100--200 ננומטר), בעוד אי-הוודאות באומדן המרכז \(\widehat{\mu}\) (האזור המוצלל) קטנה פי \(\sqrt{N}\) ומגיעה לדיוק של ננומטרים בודדים.}
+\label{fig:he06-localization}
+\end{figure}
+
+\begin{example}{הפרדת צעד בין שני מיקומי שיווי משקל}{he06-step-res}
+עבור \(\sigma = \SI{120}{\nano\metre}\) ו-\(N = 3600\) פוטונים בכל מדרגה, השגיאה התקנית בכל מדידת מיקום היא \(\SI{120}{\nano\metre}/\sqrt{3600} = \SI{2}{\nano\metre}\). השגיאה התקנית בהפרש בין שתי מדרגות סמוכות היא \(\sqrt{2^2 + 2^2}\,\mathrm{nm} \simeq \SI{2.8}{\nano\metre}\). על כן, צעד באורך של כ-\(\SI{74}{\nano\metre}\) מזוהה במובהקות גבוהה מאוד, אף שרוחב הכתם האופטי גדול ממנו בהרבה.
+\end{example}
+
+עיקרון זה עומד בבסיס שיטת \textbf{FIONA} (Fluorescence Imaging with One-Nanometer Accuracy), שבה השיגו Yildiz et al. דיוק של כ-\(\SI{1.5}{\nano\metre}\), וכן בבסיס שיטות מיקרוסקופיית סופר-רזולוציה מבוססות לוקליזציה כמו \textbf{PALM} ו-\textbf{STORM}, שבהן מפעילים בכל פריים רק תת-קבוצה דלילה של פלואורופורים מבודדים.
+
+\subsection*{ריבועים פחותים כמקרה פרטי של מודל רעש גאוסי}
+נניח כי נתונות מדידות \((x_i, y_i)\) המקיימות \(y_i = f(x_i; \boldsymbol{\theta}) + \varepsilon_i\) עם שגיאות בלתי-תלויות \(\varepsilon_i \sim \mathcal{N}(0, \sigma^2)\). הצבה בלוג-נראות הגאוסית נותנת:
+\begin{equation}\label{eq:he06-least-squares}
+-\ell(\boldsymbol{\theta}, \sigma^2) = \frac{N}{2}\ln(2\pi\sigma^2) + \frac{1}{2\sigma^2}Q(\boldsymbol{\theta}),
+\qquad
+Q(\boldsymbol{\theta}) = \sum_{i=1}^{N} \bigl[y_i - f(x_i; \boldsymbol{\theta})\bigr]^2.
+\end{equation}
+לכן, מקסימיזציית הנראות שקולה למינימיזציית סכום הריבועים \(Q(\boldsymbol{\theta})\) (גם כאשר \(\sigma^2\) אינו ידוע ונאמד כ-\(Q/N\)). כאשר לשגיאות יש שונויות שונות אך ידועות \(\sigma_i^2\), מתקבלת שיטת \textbf{הריבועים הפחותים המשוקללים} \(Q_w = \sum_i [y_i - f(x_i;\boldsymbol{\theta})]^2/\sigma_i^2\), ובפרט עבור התאמת קבוע \(\mu\) מתקבל הממוצע המשוקלל \(\widehat{\mu} = (\sum_i y_i/\sigma_i^2)/(\sum_i 1/\sigma_i^2)\).
+
+\section{מיוזין-V כמנוע סטוכסטי מונע ATP}
+\label{sec:he06-myosin}
+
+\textbf{מיוזין-V} (Myosin-V) הוא מנוע מולקולרי בעל שני ראשים הצועד לאורך סיבי אקטין קוטביים ומוביל מטענים (כגון וזיקולות) בתוך התא, בהובלה מכוונת ויעילה יותר מדיפוזיה תלת-ממדית. במחזור המכנו-כימי שלו, קשירת מולקולת ATP גורמת לניתוק הראש האחורי; הידרוליזת ה-ATP דורכת את זרוע המנוף, הראש המנותק נע תרמית ונקשר קדימה לאקטין תוך שחרור תוצרי הפירוק וביצוע פעימת הכוח (power stroke). הפרש האנרגיה החופשית של תגובת \(\mathrm{ATP}+\mathrm{H_2O}\to\mathrm{ADP}+\mathrm{P_i}\) מוציא את המערכת משיווי משקל ומאפשר תנועה מכוונת בממוצע על רקע התנודות התרמיות.
+
+מרכז המנוע (הגבעול) מתקדם בכ-\(\SI{36}{\nano\metre}\) בכל צעד מתחלף, אך מדידות FIONA של סמן פלואורסצנטי המוצמד לאחד הראשים הראו קפיצות של כ-\(\SIrange{72}{74}{\nano\metre}\) לסירוגין עם צעדים כמעט אפסיים (וליתר דיוק, צעדים מתחלפים של \(d_0 + 2x\) ו-\(d_0 - 2x\), שסכומם \(2d_0\)). ממצא זה של Yildiz et al. הכריע לטובת מודל ה-\textbf{hand-over-hand} (הליכה רגל אחר רגל) על פני מודל ה-inchworm (שבו הראש הקדמי תמיד מוביל וכל קפיצה היא \(d_0\)).
+
+מבחינה אנרגטית, עבודת המנוע כנגד עומס אופייני של \(F \sim \SI{2}{\pico\newton}\) לאורך צעד \(d_0 = \SI{36}{\nano\metre}\) היא:
+\begin{equation}\label{eq:he06-motor-work}
+W \sim F d_0 = (2\times 10^{-12}\,\mathrm{N})(36\times 10^{-9}\,\mathrm{m}) \simeq 7.2\times 10^{-20}\,\mathrm{J},
+\end{equation}
+ערכים התואמים סדר גודל של יעילות גבוהה ביחס לאנרגיה החופשית הזמינה מהידרוליזה של מולקולת ATP אחת (\(\sim 10^{-19}\,\mathrm{J}\)).
+
+\section{מניסויים בדידים לתהליך פואסון רציף}
+\label{sec:he06-poisson}
+
+במסלול מיקום של מיוזין-V נצפים פרקי המתנה (dwell times) אקראיים בין קפיצות בדידות. כדי למדל אותם, נחלק את הזמן למרווחים קצרים ובלתי-תלויים באורך \(\Delta t\). נניח כי בכל מרווח מתרחש צעד אחד בהסתברות \(\xi\), או שלא מתרחש צעד בהסתברות \(1-\xi\). יהי \(J \in \{1, 2, \dots\}\) אינדקס המרווח של הצעד הראשון, ויהי זמן ההמתנה הפיזיקלי \(T_{\mathrm{w}} = J\Delta t\). התפלגות \(J\) היא ההתפלגות הגאומטרית:
+\begin{equation}\label{eq:he06-geom}
+\Pr(J = j) = (1-\xi)^{j-1}\xi, \qquad \Pr(J > j) = (1-\xi)^j, \qquad \mathbb{E}[J] = \frac{1}{\xi}.
+\end{equation}
+כדי שזמן ההמתנה הממוצע \(\mathbb{E}[T_{\mathrm{w}}] = \Delta t / \xi\) יתכנס לגבול סופי כאשר \(\Delta t \to 0\), עלינו לקבוע \(\xi = \beta\Delta t + o(\Delta t)\), כאשר \(\beta > 0\) הוא \textbf{קצב האירועים} ביחידות של זמן הופכי.
+
+\begin{proposition}{גבול מעריכי של זמני המתנה}{he06-exp}
+בגבול הרציף \(\Delta t \to 0\) עם \(\xi = \beta\Delta t\), פונקציית ההישרדות (survival function) וצפיפות ההסתברות של זמן ההמתנה \(T_{\mathrm{w}} \ge 0\) הן:
+\begin{equation}\label{eq:he06-exp-wait}
+\boxed{S(t) = \Pr(T_{\mathrm{w}} > t) = \ee^{-\beta t}, \qquad f(t) = \beta\ee^{-\beta t} \quad (t \ge 0).}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+ההסתברות שלא יתרחש אף אירוע במשך \(\lfloor t/\Delta t\rfloor\) המרווחים הראשונים היא \(S_{\Delta t}(t) = (1-\beta\Delta t)^{\lfloor t/\Delta t\rfloor}\). לקיחת לוגריתם ושימוש בפיתוח \(\ln(1-\beta\Delta t) = -\beta\Delta t + O(\Delta t^2)\) מניבים \(\ln S_{\Delta t}(t) \to -\beta t\), ומכאן \(S(t) = \ee^{-\beta t}\). גזירת \(1 - S(t)\) נותנת את הצפיפות \(f(t) = \beta\ee^{-\beta t}\).
+\end{proof}
+
+\subsection*{חוסר זיכרון, מומנטים ובדיקה ניסיונית}
+להתפלגות המעריכית תכונת \textbf{חוסר זיכרון} (memorylessness): אם המנוע כבר המתין זמן \(s\), ההסתברות המותנית שימתין עוד לפחות \(t\) אינה תלויה ב-\(s\):
+\begin{equation}\label{eq:he06-memoryless}
+\Pr(T_{\mathrm{w}} > s + t \mid T_{\mathrm{w}} > s) = \frac{S(s+t)}{S(s)} = \ee^{-\beta t}.
+\end{equation}
+קצב ההתרחשות הרגעי הוא \(-S'(t)/S(t) = \beta\) בכל רגע. באינטגרציה בחלקים מתקבלים המומנטים ומקדם השונות (CV):
+\begin{equation}\label{eq:he06-moments}
+\mathbb{E}[T_{\mathrm{w}}] = \frac{1}{\beta}, \qquad
+\mathbb{E}[T_{\mathrm{w}}^2] = \frac{2}{\beta^2}, \qquad
+\operatorname{Var}(T_{\mathrm{w}}) = \frac{1}{\beta^2}, \qquad
+\mathrm{CV} = \frac{\sqrt{\operatorname{Var}(T_{\mathrm{w}})}}{\mathbb{E}[T_{\mathrm{w}}]} = 1.
+\end{equation}
+בבדיקת נתונים ניסיוניים, מקדם שונות קרוב ל-1 הוא בדיקת סף ראשונית לקיומו של תהליך חד-שלבי בעל קצב קבוע \(\beta\) (יש לבדוק בנוסף את צורת עקומת ההישרדות \(\ee^{-\beta t}\), אי-תלות בין המתנות עוקבות ויציבות הקצב בזמן).
+
+\subsection*{תהליך פואסון, ספירות בחלון זמן קבוע ומהירות המנוע}
+רצף של זמני המתנה מעריכיים בלתי-תלויים \(T_1, T_2, \dots\) בקצב \(\beta\) מגדיר \textbf{תהליך פואסון הומוגני}, שבו פונקציית הספירה היא \(N(t) = \sum_{i\ge 1} \mathbf{1}_{\{t_i \le t\}}\) עבור \(t_i = \sum_{j=1}^{i} T_j\). עבור חלון זמן קבוע באורך \(T\) המחולק ל-\(M\) תתי-מרווחים עם \(\xi = \beta T / M\), גבול ההתפלגות הבינומית כאשר \(M \to \infty\) מניב את \textbf{התפלגות פואסון} למספר האירועים \(N(T)\):
+\begin{align}
+\Pr\bigl(N(T) = n\bigr)
+&= \lim_{M\to\infty}\binom{M}{n}\left(\frac{\beta T}{M}\right)^n \left(1-\frac{\beta T}{M}\right)^{M-n} \notag\\
+&= \lim_{M\to\infty}\frac{(\beta T)^n}{n!}\left[\prod_{j=0}^{n-1}\left(1-\frac{j}{M}\right)\right]\left(1-\frac{\beta T}{M}\right)^M \left(1-\frac{\beta T}{M}\right)^{-n} \notag\\
+&= \boxed{\ee^{-\beta T}\frac{(\beta T)^n}{n!}.}
+\label{eq:he06-poisson-counts}
+\end{align}
+לתהליך פואסון בעל קצב \(\beta\) יש תוחלת ושונות שוות של מספר הספירות: \(\mathbb{E}[N(T)] = \operatorname{Var}(N(T)) = \beta T\).
+
+\begin{figure}[htbp]
+\centering
+\begin{english}
+\begin{tikzpicture}[x=1.15cm,y=0.88cm]
+ \draw[->] (0,0)--(8.2,0) node[right] {$t$};
+ \draw[->] (0,0)--(0,4) node[above] {$X(t)$};
+ \draw[primary,very thick] (0,0)--(1.45,0)--(1.45,0.8)--(2.55,0.8)
+   --(2.55,1.6)--(4.55,1.6)--(4.55,2.4)--(5.45,2.4)--(5.45,3.2)--(7.55,3.2);
+ \draw[accent,dashed,thick] (0,0)--(7.55,3.68) node[above left] {mean $d\beta t$};
+ \draw[densely dotted] (2.55,0)--(2.55,1.6) (4.55,0)--(4.55,2.4);
+ \draw[<->] (2.55,0.26)--(4.55,0.26) node[midway,above] {$T_3$};
+ \draw[<->] (5.77,2.4)--(5.77,3.2) node[midway,right] {$d$};
+ \node[left] at (0,0) {$0$};
+\end{tikzpicture}
+\end{english}
+\caption{מודל מנוע סכמטי בעל קצב יחיד. במסלול בודד הסמן מתקדם בקפיצות קבועות בגודל \(d\) בזמני המתנה אקראיים \(T_i\) (בתמונה מסומן מרווח ההמתנה השלישי \(T_3\)). ממוצע על פני מסלולים רבים נותן קו ישר בעל שיפוע \(d\beta\).}
+\label{fig:he06-staircase}
+\end{figure}
+
+\begin{example}{מסלול צעידה של סמן מיוזין-V}{he06-motor-ex}
+נניח כי קצב הקפיצות הנצפות הוא \(\beta = \SI{2}{\per\second}\) וגודל כל קפיצה של הסמן הוא \(d = \SI{74}{\nano\metre}\). אזי זמן ההמתנה הממוצע הוא \(\mathbb{E}[T_{\mathrm{w}}] = \SI{0.5}{\second}\), וההסתברות להמתין יותר משנייה אחת היא \(\ee^{-2} \simeq 0.135\). בחלון של שתי שניות ממוצע הספירות הוא \(4\), וההסתברות לאפס צעדים היא \(\ee^{-4} \simeq 0.0183\). עבור המיקום \(X(t) - X(0) = d\,N(t)\):
+\begin{equation}\label{eq:he06-speed}
+\mathbb{E}[X(t) - X(0)] = d\beta t, \qquad \operatorname{Var}\bigl(X(t) - X(0)\bigr) = d^2\beta t.
+\end{equation}
+המהירות הממוצעת היא \(d\beta = \SI{148}{\nano\metre\per\second}\). (חשוב לשמור על עקביות: אם \(\beta\) נמדד עבור צעדי גבעול של \(\SI{36}{\nano\metre}\), כופלים ב-\(\SI{36}{\nano\metre}\), ואם \(\beta\) נמדד עבור קפיצות סמן של \(\SI{74}{\nano\metre}\), כופלים ב-\(\SI{74}{\nano\metre}\).)
+\end{example}
+
+\begin{remark}
+בניתוח מסלול ניסיוני של \(m\) זמני המתנה שלמים \(w_1, \dots, w_m\), פונקציית הנראות המעריכית היא \(\beta^m \exp(-\beta \sum_j w_j)\), שגזירתה נותנת את אומד הנראות המרבית \(\widehat{\beta} = m/\sum_j w_j\). אם המדידה נקטעת באמצע המתנה פתוחה באורך \(c\) (censoring), אותו מקטע מוסיף את פונקציית ההישרדות \(S(c) = \ee^{-\beta c}\) לנראות, כלומר מוסיף זמן חשיפה \(c\) למכנה ללא אירוע במונה.
+\end{remark}
+
+\section{סיכום ונקודות מפתח למבחן}
+\begin{itemize}
+\item \textbf{Eigenworms:} חישוב PCA במרחב הזוויות הממורכזות של מקטעי התולעת מניב אופני תנוחה אורתונורמליים; \(4\) אופנים מסבירים כ-\(95\%\) מהשונות, ושני הראשונים יוצרים מסלול מחזורי שפאזתו מתארת את כיוון הזחילה ומהירותה.
+\item \textbf{יעקוביאן וסקלה לוגריתמית:} במעבר משתנה \(y = g(x)\), הצפיפות משתנה לפי \(p_Y(y) = p_X(x)/|g'(x)|\). נקודות קיצון של צפיפות אינן שמורות תחת טרנספורמציה לא-ליניארית, ולכן שערים בציטומטרייה עלולים להשתנות בין הצגה ליניארית ללוגריתמית.
+\item \textbf{נראות, AIC/BIC ועקמומיות:} אומד ה-MLE ממקסם את הלוג-נראות. בהשוואת מודלים על אותם נתונים, AIC ו-BIC קונסים מספר פרמטרים \(k\). רוחב השגיאה התקנית ניתן להערכה מתוך עקמומיות הלוג-נראות \(s^2 = -1/\ell''(\widehat{\theta})\).
+\item \textbf{לוקליזציה אופטית וריבועים פחותים:} למרות גבול העקיפה (\(\sim \SI{200}{\nano\metre}\)), איסוף \(N\) פוטונים ממקור בודד מאפשר לקבוע את מרכז ה-PSF בדיוק \(\sigma/\sqrt{N}\). התאמת ריבועים פחותים נובעת ישירות מנראות גאוסית.
+\item \textbf{תהליך פואסון:} מגבול רציף של ניסויי ברנולי מתקבלת התפלגות מעריכית חסרת זיכרון לזמני המתנה (עם \(\mathrm{CV}=1\)) והתפלגות פואסון לספירות בחלון קבוע (תוחלת שווה לשונות \(\beta T\)).
+\end{itemize}
+
+\subsection*{שאלות הבנה למבחן}
+\begin{enumerate}
+\item \textbf{הסטת השיא בהתפלגות לוג-נורמלית:} נתונה התפלגות \(Y = \ln(I/I_0) \sim \mathcal{N}(\mu, \sigma^2)\). מצאו באמצעות היעקוביאן את היחס בין מיקום השיא (mode) של \(p_I(I)\) לבין החציון של \(I\), והסבירו מדוע פער זה גדל עם \(\sigma\).
+\item \textbf{בחירת מודלים:} עבור \(N=50\) תצפיות, מודל א' בעל \(k=2\) פרמטרים משיג \(\ell_{\max} = -60\), ומודל ב' בעל \(k=5\) פרמטרים משיג \(\ell_{\max} = -55\). איזה מודל יעדיף קריטריון AIC, ואיזה יעדיף קריטריון BIC?
+\item \textbf{דיוק לוקליזציה:} כמה פוטונים נדרש לאסוף ממקור גאוסי בעל רוחב \(\sigma = \SI{150}{\nano\metre}\) כדי להגיע לשגיאה תקנית של \(\SI{3}{\nano\metre}\) במיקום המרכז? כיצד ישתנה מספר הפוטונים הנדרש אם נרצה לשפר את הדיוק פי \(2\)?
+\item \textbf{צעדי מיוזין-V ותהליך פואסון:} חוקר מודד תנועת מיוזין-V ורואה מדרגות בגודל \(d = \SI{74}{\nano\metre}\) בקצב \(\beta = \SI{1.5}{\per\second}\). מהי המהירות הממוצעת, מהו מקדם השונות (CV) הצפוי של זמני ההמתנה אם התהליך חד-שלבי, ומהי ההסתברות לחלוף מעל \(\SI{2}{\second}\) ללא צעד?
+\end{enumerate}
+
+\subsection*{לקריאה נוספת}
+\begin{itemize}
+\item \textit{Physical Models of Biological Systems}, \texttt{models-notes-2026.pdf}, סעיפים 5.6--5.7 (PCA והתמרות צפיפות), 6.1--6.5 (נראות ולוקליזציה אופטית), ו-7.1--7.3 (מנועים מולקולריים ותהליך פואסון).
+\item Stephens et al. (2008), \href{https://doi.org/10.1371/journal.pcbi.1000028}{\textit{Dimensionality and Dynamics in the Behavior of C. elegans}}.
+\item Erez et al. (2018), \href{https://doi.org/10.1002/cyto.a.23333}{\textit{Modeling of Cytometry Data in Logarithmic Space}}.
+\item Yildiz et al. (2003), \href{https://doi.org/10.1126/science.1084398}{\textit{Myosin V Walks Hand-Over-Hand}}.
+\end{itemize}

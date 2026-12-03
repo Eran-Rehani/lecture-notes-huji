@@ -6,7 +6,7 @@
 % Summary title: Stochastic Kinetics and Master Equations
 % Lecturer: Dr. Amir Erez (course syllabus)
 % Summarizer: Codex
-% Source transcript: Transcriptions/77972 2026-12-01 שעור א [efdb88ae-071e-4e4a-be5d-b50a0075e26c]_panopto.md
+% Source transcript: Lecture Transcripts/77972 2026-12-01 שעור א [efdb88ae-071e-4e4a-be5d-b50a0075e26c]_panopto.md
 % Recording: https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=efdb88ae-071e-4e4a-be5d-b50a0075e26c
 % Session ID: efdb88ae-071e-4e4a-be5d-b50a0075e26c
 % Source map: 00:01:40-00:18:32 Poisson recap, counts, waiting moments;
@@ -69,6 +69,13 @@ Integration by parts for $\int_0^\infty t^j\beta\ee^{-\beta t}\dd t$ gives the r
  \label{eq:l07-count-moments}
 \end{align}
 Here $\mathrm{CV}$ is the standard deviation divided by the mean. For counts the Fano factor is $\operatorname{Var}(N)/\mathbb E[N]=1$ when $\beta t>0$. A window of length $1/\beta$ contains one event on average, with probability $\ee^{-1}$ of containing none. For a finite window the count mean stays positive and tends to zero as the window shrinks. Estimate $\beta$ from the count divided by the observation time. The standard deviation of $N(t)/t$ is $\sqrt{\beta/t}$, so longer observation improves the relative precision as $1/\sqrt{\beta t}$. With complete independent waits, the reciprocal sample mean also estimates $\beta$, and the slope of $\ln\Pr(T>t)$ is $-\beta$. Use a survival or likelihood method that accounts for censoring if some waits are cut short by observation boundaries.
+
+\begin{example}{An elapsed wait is not a countdown}{l07-residual}
+With rate \SI{2}{\per\second}, a step has mean wait \SI{0.5}{\second}.
+After waiting one second without a step, the probability of waiting at
+least another half second is still $\ee^{-1}$. A clock with a fixed
+half-second period could never produce the observed one-second gap.
+\end{example}
 
 \section{Thinning, superposition, and competing clocks}
 \label{sec:l07-operations}
@@ -278,6 +285,15 @@ The same variance follows by conditioning on the total Poisson count, since give
 
 At the exact tick times the clocked model has the same variance as the continuous-time model. The waiting times differ: they are fixed at $1/\beta$ in one and exponential with mean $1/\beta$ in the other. The clocked walk can reach only sites whose parity matches $n$. The random-time walk has a positive probability $\ee^{-\beta t}$ of taking no steps by $t$ and can reach sites of either parity. Many independent jumps yield an approximately Gaussian position on scales large compared with $L$. Observing variance proportional to time identifies diffusive scaling, while short-time event data can distinguish the clocks.
 
+\begin{example}{A short-time test for random timing}{l07-walk-check}
+At $t=1/\beta$ the clocked walker is at $+L$ or $-L$ and has variance $L^2$.
+For the random-time walker the count has mean one, so a fraction $\ee^{-1}$
+of trajectories have made no jump. Other trajectories may also be at the
+origin after balanced left and right jumps. Thus the probability of no
+displacement already distinguishes the models at a time when their
+variances agree.
+\end{example}
+
 \section{A Markov state for synthesis and clearance}
 \label{sec:l07-markov}
 
@@ -333,9 +349,18 @@ In the state $\ell$, the conditional change has mean $(+1)\beta_s\Delta t+(-1)k_
  &\boxed{M(t)=M_*+[M(0)-M_*]\ee^{-k_\phi t}.}
  \label{eq:l07-mean}
 \end{align}
-The second line follows by solving the homogeneous equation for the deviation from the fixed point. The equilibrium mean has units of copy number and $1/k_\phi$ is the relaxation time. At $k_\phi=0$ the mean instead increases as $M(0)+\beta_s t$. At $\beta_s=0$ it decays purely by clearance, and zero is absorbing.
+The second line follows by solving the homogeneous equation for the deviation from the fixed point. The stationary mean has units of copy number and $1/k_\phi$ is the relaxation time. At $k_\phi=0$ the mean instead increases as $M(0)+\beta_s t$. At $\beta_s=0$ it decays purely by clearance, and zero is absorbing.
 
 A deterministic rate equation for a continuous copy number gives the same curve because the propensities close after taking the mean. Individual cells still follow staircases, and can wander above or below the mean. With a nonlinear propensity, for instance one proportional to $Y(Y-1)$, its mean requires a second moment. Replacing it by a function of $M$ alone then needs an approximation. Stability also depends on the full drift $\text{birth rate}-\text{death rate}$. For equal powers of copy number, coefficients can decide its sign. For instance, adding a linear birth term $b\ell$ to synthesis leaves mean relaxation when $b<k_\phi$.
+
+\begin{remark}
+At the stationary mean, synthesis and clearance have equal ensemble
+rates. For $\beta_s>0$ both remain active, so the copy number in a cell
+can keep changing. The reduced copy-number model can have zero net
+probability current between adjacent counts even while the cell expends
+energy synthesizing RNA. Thermodynamic equilibrium cannot be inferred
+from a constant mean or even from those coarse-grained currents.
+\end{remark}
 
 \section{Gillespie's direct method}
 \label{sec:l07-gillespie}
@@ -403,6 +428,14 @@ Subtract $P_\ell(t)$ and divide by $\Delta t$ before taking the limit. The incom
 
 A useful rewrite is $\dot P_\ell=J_{\ell-1/2}-J_{\ell+1/2}$ with $J_{\ell+1/2}=\beta_s P_\ell-k_\phi(\ell+1)P_{\ell+1}$ the net probability current toward larger counts and $J_{-1/2}=0$. Multiplying by $\ell$ and summing gives $\dot M=\sum_{\ell\ge0}J_{\ell+1/2}=\beta_s-k_\phi M$ by shifting the incoming-current index. For a known starting count $\ell_0$, set $P_\ell(0)=1$ at $\ell=\ell_0$ and zero elsewhere. For example, from $\ell_0=0$ the master equation gives $\dot P_0(0)=-\beta_s$, $\dot P_1(0)=\beta_s$, and zero initial slopes elsewhere. Those slopes reproduce the short-time jump law at the boundary. Solving for the full distribution is the next step after the balance equation.
 
+\begin{example}{Balance at one copy}{l07-one-copy}
+Initialize every cell with one transcript. The initial probability
+flows from state one to state zero at rate $k_\phi$ and to state two at
+rate $\beta_s$. Hence $\dot P_0(0)=k_\phi$, $\dot P_2(0)=\beta_s$,
+and $\dot P_1(0)=-(k_\phi+\beta_s)$. Their sum is zero. Weighting by the
+destination counts gives $\dot M(0)=\beta_s-k_\phi$.
+\end{example}
+
 \subsection{Continuum approximation and its range}
 \label{subsec:l07-fokker-planck}
 
@@ -420,6 +453,14 @@ The zero-order terms cancel the two outgoing terms. The odd Taylor term subtract
 For the copy number, $\delta=1$ and the approximation assumes smooth variation over several lattice spacings. Taylor expansion acts on the rate times the probability density, so state-dependent rates stay inside the derivatives. The discrete equation tracks the hard boundary and exact probabilities of low copy numbers directly. A continuum model needs a suitable boundary condition, such as zero probability flux at a reflecting boundary. In the Kramers--Moyal expansion the second-order truncation has the diffusion form. Pawula's theorem explains why keeping a finite number of higher orders in a genuine truncation generally fails to preserve nonnegative probabilities. The exact finite-jump dynamics remain available through \eqref{eq:l07-master}.
 
 \Needspace{7\baselineskip}
+\begin{remark}
+Several spoken technical terms are garbled in the automated captions.
+The event operations here are Poisson thinning and superposition.
+The two-step wait is an Erlang distribution. In the final analogy
+with quantum dynamics, $P_\ell$ already denotes a classical probability
+mass and enters the balance equation directly.
+\end{remark}
+
 \section*{Summary and exam checks}
 
 \begin{itemize}
@@ -434,6 +475,7 @@ For the copy number, $\delta=1$ and the approximation assumes smooth variation o
 
 \begin{itemize}
 \item Amir Erez, \textit{Physical Models of Biological Systems}, course notes (\texttt{models-notes-2026.pdf}), Sections 7.2--7.5 and 7.7--7.8 on event processes and maximum entropy, and Sections 8.1 and 8.3--8.6 on random walks and molecular populations.
+\item Philip Nelson, \textit{Physical Models of Living Systems}, Sections 9.4--9.8 and 10.2--10.3, on Poisson processes, myosin stepping, and stochastic simulation.
 \item A. Yildiz et al., \textit{Science} \textbf{300}, 2061--2065 (2003), especially Figures 1 and 6 for dye geometry and dwell-time data. \href{https://doi.org/10.1126/science.1084398}{Myosin V Walks Hand-Over-Hand}.
 \item D. T. Gillespie, \textit{Journal of Computational Physics} \textbf{22}, 403--434 (1976). \href{https://doi.org/10.1016/0021-9991(76)90041-3}{Stochastic time evolution of coupled chemical reactions}.
 \item R. F. Pawula, \textit{Physical Review} \textbf{162}, 186--188 (1967). \href{https://doi.org/10.1103/PhysRev.162.186}{Approximation of the Linear Boltzmann Equation by the Fokker--Planck Equation}.

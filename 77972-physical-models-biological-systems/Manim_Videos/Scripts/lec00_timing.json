@@ -1,0 +1,99 @@
+{
+ "11": {
+  "start": 0,
+  "end": 1753,
+  "chapter": "Why living systems need models",
+  "heading": "Lecture 0 -- Introduction"
+ },
+ "12": {
+  "start": 1753,
+  "end": 3230,
+  "chapter": "Why living systems need models",
+  "heading": "Life is open"
+ },
+ "13": {
+  "start": 3230,
+  "end": 4368,
+  "chapter": "Why living systems need models",
+  "heading": "Steady is not static"
+ },
+ "14": {
+  "start": 4368,
+  "end": 5157,
+  "chapter": "Steady is not static",
+  "heading": "The water tank"
+ },
+ "21": {
+  "start": 5157,
+  "end": 6134,
+  "chapter": "Steady is not static",
+  "heading": "The balance equation"
+ },
+ "22": {
+  "start": 6134,
+  "end": 7010,
+  "chapter": "Steady is not static",
+  "heading": "A trickle and a torrent"
+ },
+ "31": {
+  "start": 7010,
+  "end": 7987,
+  "chapter": "What a physical model is",
+  "heading": "Variables, processes, relations"
+ },
+ "32": {
+  "start": 7987,
+  "end": 8835,
+  "chapter": "What a physical model is",
+  "heading": "Consistency"
+ },
+ "41": {
+  "start": 8835,
+  "end": 9578,
+  "chapter": "What the model gives you",
+  "heading": "Prediction"
+ },
+ "42": {
+  "start": 9578,
+  "end": 10307,
+  "chapter": "What the model gives you",
+  "heading": "Intuition"
+ },
+ "43": {
+  "start": 10307,
+  "end": 11116,
+  "chapter": "What the model gives you",
+  "heading": "Inference"
+ },
+ "51": {
+  "start": 11116,
+  "end": 11940,
+  "chapter": "Choosing the scale",
+  "heading": "Molecules to ecosystems"
+ },
+ "52": {
+  "start": 11940,
+  "end": 12786,
+  "chapter": "Choosing the scale",
+  "heading": "Space, noise, discreteness"
+ },
+ "53": {
+  "start": 12786,
+  "end": 13535,
+  "chapter": "Choosing the scale",
+  "heading": "Correlation is not mechanism"
+ },
+ "61": {
+  "start": 13535,
+  "end": 14400,
+  "chapter": "The modelling cycle",
+  "heading": "Formulate, solve, compare, revise"
+ },
+ "62": {
+  "start": 14400,
+  "end": 15141,
+  "chapter": "The modelling cycle",
+  "heading": "Summary"
+ },
+ "_total": 15189
+}

@@ -1,0 +1,127 @@
+{
+  "02a": {
+    "start": 0,
+    "end": 1058,
+    "speech_samples": 831275
+  },
+  "02tree": {
+    "start": 1058,
+    "end": 2332,
+    "speech_samples": 1004420
+  },
+  "02b": {
+    "start": 2332,
+    "end": 3641,
+    "speech_samples": 1032230
+  },
+  "02e1": {
+    "start": 3641,
+    "end": 5640,
+    "speech_samples": 1584228
+  },
+  "02c": {
+    "start": 5640,
+    "end": 6931,
+    "speech_samples": 1018217
+  },
+  "02d": {
+    "start": 6931,
+    "end": 8222,
+    "speech_samples": 1018099
+  },
+  "02e": {
+    "start": 8222,
+    "end": 9726,
+    "speech_samples": 1188172
+  },
+  "02filter": {
+    "start": 9726,
+    "end": 11035,
+    "speech_samples": 1032363
+  },
+  "02noise": {
+    "start": 11035,
+    "end": 12184,
+    "speech_samples": 904128
+  },
+  "02fit": {
+    "start": 12184,
+    "end": 13661,
+    "speech_samples": 1166791
+  },
+  "02e2": {
+    "start": 13661,
+    "end": 15024,
+    "speech_samples": 1075295
+  },
+  "02f": {
+    "start": 15024,
+    "end": 16347,
+    "speech_samples": 1043612
+  },
+  "02hiv": {
+    "start": 16347,
+    "end": 17936,
+    "speech_samples": 1256088
+  },
+  "02load": {
+    "start": 17936,
+    "end": 19078,
+    "speech_samples": 898683
+  },
+  "02g": {
+    "start": 19078,
+    "end": 20974,
+    "speech_samples": 1501882
+  },
+  "02prob": {
+    "start": 20974,
+    "end": 22272,
+    "speech_samples": 1023679
+  },
+  "02geom": {
+    "start": 22272,
+    "end": 23599,
+    "speech_samples": 1047067
+  },
+  "02i": {
+    "start": 23599,
+    "end": 25727,
+    "speech_samples": 1687746
+  },
+  "02h": {
+    "start": 25727,
+    "end": 26826,
+    "speech_samples": 864127
+  },
+  "02j": {
+    "start": 26826,
+    "end": 28104,
+    "speech_samples": 1007962
+  },
+  "02chain": {
+    "start": 28104,
+    "end": 29799,
+    "speech_samples": 1341597
+  },
+  "02k": {
+    "start": 29799,
+    "end": 31250,
+    "speech_samples": 1146169
+  },
+  "02kl": {
+    "start": 31250,
+    "end": 32494,
+    "speech_samples": 980753
+  },
+  "02jensen": {
+    "start": 32494,
+    "end": 34001,
+    "speech_samples": 1190760
+  },
+  "02limits": {
+    "start": 34001,
+    "end": 35667,
+    "speech_samples": 1318125
+  }
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "start": 0,
+    "end": 814,
+    "speech_samples": 633231
+  },
+  {
+    "start": 814,
+    "end": 1579,
+    "speech_samples": 594320
+  },
+  {
+    "start": 1579,
+    "end": 2585,
+    "speech_samples": 786816
+  },
+  {
+    "start": 2585,
+    "end": 3414,
+    "speech_samples": 645168
+  },
+  {
+    "start": 3414,
+    "end": 4296,
+    "speech_samples": 687360
+  },
+  {
+    "start": 4296,
+    "end": 5154,
+    "speech_samples": 668416
+  },
+  {
+    "start": 5154,
+    "end": 6226,
+    "speech_samples": 839215
+  },
+  {
+    "start": 6226,
+    "end": 7530,
+    "speech_samples": 1024896
+  },
+  {
+    "start": 7530,
+    "end": 8269,
+    "speech_samples": 573456
+  },
+  {
+    "start": 8269,
+    "end": 9130,
+    "speech_samples": 670496
+  },
+  {
+    "start": 9130,
+    "end": 9894,
+    "speech_samples": 593183
+  },
+  {
+    "start": 9894,
+    "end": 10776,
+    "speech_samples": 687568
+  },
+  {
+    "start": 10776,
+    "end": 11793,
+    "speech_samples": 795423
+  },
+  {
+    "start": 11793,
+    "end": 12812,
+    "speech_samples": 797264
+  },
+  {
+    "start": 12812,
+    "end": 13576,
+    "speech_samples": 593184
+  },
+  {
+    "start": 13576,
+    "end": 14383,
+    "speech_samples": 627295
+  },
+  {
+    "start": 14383,
+    "end": 15271,
+    "speech_samples": 692399
+  },
+  {
+    "start": 15271,
+    "end": 16404,
+    "speech_samples": 888672
+  },
+  {
+    "start": 16404,
+    "end": 17235,
+    "speech_samples": 646880
+  },
+  {
+    "start": 17235,
+    "end": 18467,
+    "speech_samples": 967584
+  },
+  {
+    "start": 18467,
+    "end": 19512,
+    "speech_samples": 817744
+  },
+  {
+    "start": 19512,
+    "end": 20529,
+    "speech_samples": 795903
+  },
+  {
+    "start": 20529,
+    "end": 21401,
+    "speech_samples": 679807
+  },
+  {
+    "start": 21401,
+    "end": 22487,
+    "speech_samples": 850464
+  },
+  {
+    "start": 22487,
+    "end": 23601,
+    "speech_samples": 872895
+  },
+  {
+    "start": 23601,
+    "end": 24797,
+    "speech_samples": 938544
+  },
+  {
+    "start": 24797,
+    "end": 26086,
+    "speech_samples": 1013392
+  }
+]
