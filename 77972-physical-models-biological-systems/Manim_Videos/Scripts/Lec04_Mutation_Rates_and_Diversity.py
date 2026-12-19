@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 from manim import (
-    Axes, Circle, Dot, DOWN, FadeIn, Indicate, LaggedStartMap, LEFT,
-    Line, MathTex, Rectangle, RIGHT, Scene, Text, UP, VGroup, config,
+    Axes, Circle, Dot, DOWN, FadeIn, FadeOut, Indicate, LaggedStartMap, LEFT,
+    Line, MathTex, MoveAlongPath, Rectangle, RIGHT, Scene, Text, UP, VGroup, config,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -307,8 +307,15 @@ class StrictSyncScene(Scene):
                 if cue == "cultures":
                     self.hold_to(start + round(0.30 * frames))
                     self.play(Indicate(diagram[0][6], color=GOLD), run_time=1.0)
-                elif cue == "similarity":
-                    self.hold_to(start + round(0.75 * frames))
+                elif cue in ("hill", "similarity"):
+                    self.hold_to(start + round(0.72 * frames))
+                    curve = diagram[2] if cue == "similarity" else diagram[2][0]
+                    marker = Dot(curve.get_start(), color=GREEN, radius=0.10)
+                    self.play(FadeIn(marker), run_time=0.3)
+                    self.play(MoveAlongPath(marker, curve), run_time=3)
+                    self.play(FadeOut(marker), run_time=0.3)
+                    self.remove(marker)
+                if cue == "similarity":
                     self.play(Indicate(diagram[3][0], color=BLUE),
                               Indicate(diagram[3][1], color=GREEN), run_time=1.0)
                 start += frames

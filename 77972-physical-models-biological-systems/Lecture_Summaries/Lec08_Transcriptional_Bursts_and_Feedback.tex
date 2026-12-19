@@ -1,0 +1,296 @@
+% Course: 77972 -- Physical Models of Biological Systems
+% Academic year / semester: 2026--2027, A
+% Actual lecture number: Unknown | Document chapter: 08
+% Lecture date: 2026-12-15
+% Summary title: Transcriptional Bursts and Negative Feedback
+% Lecturer: Dr. Amir Erez (course syllabus)
+% Summarizer: Codex
+% Source: Lecture Transcripts/77972 2026-12-15 שעור א [3c6927f0-1343-4278-b720-b5180067dfe5]_panopto.md
+% Session ID: 3c6927f0-1343-4278-b720-b5180067dfe5
+% Course notes: Sections 8.6--8.9 and 9.1--9.3.1.
+% Supplementary algebra: transient thinning argument, telegraph second moments
+% and detection-delay correction. Feedback speed calculation deferred in lecture.
+\chapter{Transcriptional Bursts and Negative Feedback}\label{chap:l08}
+\textit{Lecture recording of 15 December 2026.}
+
+Two bacterial populations can have the same average RNA count and very
+different numbers of cells that make no RNA. Single-cell fluorescence
+reveals this distinction and motivates a model in which a promoter
+switches between active and inactive states. Binding kinetics then
+show how a gene's own product can bias that switch.
+
+\section*{Learning objectives}
+\begin{itemize}
+\item Derive the mean and stationary distribution of an immigration--death process.
+\item Use copy-number fluctuations, zero counts, and episode durations to test a transcription model.
+\item Derive the one-site occupancy curve and relate it to negative autoregulation.
+\end{itemize}
+
+\section{From random events to a stationary population}\label{sec:l08-death}
+\begin{example}{Fluorescent proteins as a thinned stream}{l08-thinning}
+A bacterium produces proteins as a homogeneous Poisson process at
+$10\,\mathrm{min}^{-1}$. Each protein is independently fluorescent with
+probability $0.3$. In a short interval $\Delta t$, a fluorescent birth
+has probability $0.3(10\,\mathrm{min}^{-1})\Delta t+o(\Delta t)$.
+Independent marking preserves independent increments, so the fluorescent
+stream is Poisson at $3\,\mathrm{min}^{-1}$. The garbled numerical
+answer in the transcript is resolved by this multiplication.
+If births were evenly spaced, the gaps after thinning would be geometric
+numbers of original intervals. They would still lie on a time lattice.
+\end{example}
+
+Now count RNA molecules in identically prepared cells under fixed
+conditions. Assume independent exponential RNA lifetimes and a constant
+Poisson synthesis intensity. The count $\ell$ changes by one per reaction.
+\begin{definition}{Immigration--death process}{l08-death}
+At count $\ell\ge 0$, the upward transition rate is $\beta_s$ and the
+downward transition rate is $k_\phi\ell$. Both $\beta_s$ and $k_\phi$
+have units of inverse time when counts are dimensionless. The factor
+$\ell$ sums the independent clearance hazards of all existing molecules.
+\end{definition}
+With $P_\ell(t)=\Pr(\ell(t)=\ell)$ and $P_{-1}=0$, gain from the
+two neighbors and loss from the current state give
+\begin{equation}\label{eq:l08-master}
+ \dot P_\ell=\beta_s P_{\ell-1}+k_\phi(\ell+1)P_{\ell+1}
+             -(\beta_s+k_\phi\ell)P_\ell .
+\end{equation}
+Indeed the probability of holding the state over a short interval is
+$1-(\beta_s+k_\phi\ell)\Delta t+o(\Delta t)$. Weighting the equation
+by $\ell$ and summing yields
+\begin{align}
+\dot m
+ &=\sum_{j\ge0}[(j+1)-j]\beta_sP_j
+   +\sum_{j\ge1}[(j-1)-j]k_\phi jP_j
+   =\beta_s-k_\phi m,\label{eq:l08-mean}\\
+m(t)&=\mu+[m(0)-\mu]\ee^{-k_\phi t},\qquad
+ \mu=\beta_s/k_\phi .\label{eq:l08-relax}
+\end{align}
+Here $m=\mathbb E[\ell]$. Linearity makes this an exact ensemble
+equation even at low copy number. From zero, the initial slope is
+$\beta_s$, the plateau is $\mu$, and the distance to the plateau falls
+by a factor $\ee$ in time $1/k_\phi$. If clearance vanishes, the finite-time
+limit is $m(0)+\beta_st$ and there is no stationary population with
+positive synthesis.
+
+\begin{proposition}{Stationary copy-number law}{l08-poisson}
+For $k_\phi>0$, the stationary count obeys
+\begin{equation}\label{eq:l08-poisson}
+ \boxed{P_\ell^*=\ee^{-\mu}\mu^\ell/\ell!}.
+\end{equation}
+Its mean and variance are both $\mu$, so the relative standard
+deviation is $1/\sqrt{\mu}$ when $\mu>0$.
+\end{proposition}
+\begin{proof}
+Define the probability current from $\ell$ to $\ell+1$ by
+$J_\ell=\beta_sP_\ell-k_\phi(\ell+1)P_{\ell+1}$. Equation
+\eqref{eq:l08-master} is $\dot P_\ell=J_{\ell-1}-J_\ell$.
+There is no flux through the boundary at zero, so stationarity gives
+$J_0=0$ and hence all currents vanish. Iterating
+$P_{\ell+1}^*/P_\ell^*=\mu/(\ell+1)$ gives the factorial, and summing
+$\sum_{\ell\ge0}\mu^\ell/\ell!=\ee^\mu$ fixes the normalization.
+\end{proof}
+\begin{remark}
+The count probabilities are stationary even though molecules are
+continually synthesized and cleared. Zero probability current in this
+one-dimensional count model does not establish thermodynamic equilibrium
+for the underlying biochemical reactions. Also, Poisson statistics for
+birth events alone do not generally imply a Poisson population.
+\end{remark}
+\textbf{Transient check.} A birth at time $s$ survives to $t$ with
+probability $\ee^{-k_\phi(t-s)}$. Independent thinning therefore gives
+a Poisson count of surviving new molecules with parameter
+\begin{equation}\label{eq:l08-transient}
+ \int_0^t\beta_s\ee^{-k_\phi(t-s)}\dd s=\mu(1-\ee^{-k_\phi t}).
+\end{equation}
+For a fixed nonzero initial count $\ell_0$, independently add a
+binomial count with parameters $\ell_0$ and $\ee^{-k_\phi t}$.
+At $t=0$ all initial molecules survive. As $t$ grows, the initial
+contribution disappears. In particular, starting from zero,
+$P_0(t)=\exp[-\mu(1-\ee^{-k_\phi t})]$, and the early slope of
+$\ln P_0$ is $-\beta_s$.
+
+\section{What single-cell fluorescence measures}\label{sec:l08-data}
+Transcription copies a DNA sequence into RNA, while translation uses
+messenger RNA to make protein. Reverse transcription is an example of
+information transfer from RNA back to DNA. The experiment discussed here
+counts RNA. In the live-cell work of Golding and colleagues, repeated
+RNA binding sites recruit fluorescent MS2 fusion proteins in
+\textit{E.\ coli}. The observable is fluorescence intensity. Nearly
+equally spaced peaks in the intensity histogram calibrate the signal
+per transcript and allow inference of integer RNA counts. The spacing
+is an intensity scale, and individual signals fluctuate around it.
+
+Following induction, the mean alone fits
+\eqref{eq:l08-relax} with apparent rates
+$\beta_s\simeq0.15\,\mathrm{min}^{-1}$ and
+$k_\phi\simeq0.014\,\mathrm{min}^{-1}$. Two distributional tests fail.
+\begin{definition}{Fano factor}{l08-fano}
+For a positive mean count, $F=\operatorname{Var}(\ell)/\mathbb E[\ell]$.
+A Poisson population has $F=1$, whereas the measured factor was about $5$.
+The relative noise is $\sqrt{F/m}$, which depends on mean abundance.
+\end{definition}
+Furthermore, the observed zero-count fraction initially decays much more
+slowly than the mean-fit rate predicts. A few cells can produce several
+transcripts while many cells remain silent. Live traces directly show
+quiet intervals and episodes with rising counts. Drops at division can
+reflect partition between daughters. A continuous clearance term can
+describe average loss but does not represent the discrete division event.
+The fluorescent reporter and its stability also constrain what this
+measurement reveals about clearance of native RNA.
+
+\section{Promoter switching and bursts}\label{sec:l08-switch}
+Suppose an RNA trace has long silent stretches interspersed with
+production. Knowing the current count alone leaves out the promoter's
+current activity. Under fixed environmental conditions and constant
+switching hazards, use $(G,\ell)$ as the Markov state. The promoter
+state $G=0$ is inactive and $G=1$ is active. Let
+$a=\beta_{\mathrm{start}}$, $b=\beta_{\mathrm{stop}}$, and $r$ be the active
+synthesis rate.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\node[draw,rounded corners] (off) at (0,0) {Inactive $G=0$};
+\node[draw,rounded corners] (on) at (5,0) {Active $G=1$};
+\draw[->,bend left=22] (off) to node[above] {$a$} (on);
+\draw[->,bend left=22] (on) to node[below] {$b$} (off);
+\node[below=12pt] at (on.south) {Synthesis at rate $r$};
+\end{tikzpicture}
+\caption{Two promoter states. Clearance occurs in both states at total rate $k_\phi\ell$.}
+\label{fig:l08-switch}
+\end{figure}
+If $P_{g,\ell}=\Pr(G=g,\ell(t)=\ell)$, the master equation is
+\begin{equation}\label{eq:l08-switch-master}
+ \dot P_{g,\ell}=rg(P_{g,\ell-1}-P_{g,\ell})
+ +k_\phi[(\ell+1)P_{g,\ell+1}-\ell P_{g,\ell}]
+ +\begin{cases}bP_{1,\ell}-aP_{0,\ell},&g=0,\\
+ aP_{0,\ell}-bP_{1,\ell},&g=1 .
+ \end{cases}
+\end{equation}
+The switching contributions cancel in the marginal count equation,
+but synthesis depends on $P_{1,\ell}$, so that equation does not close
+on the marginal probabilities alone.
+
+The survival probability of an off episode solves $\dot S=-aS$ with
+$S(0)=1$, giving $S(t)=\ee^{-at}$ and mean $1/a$. For an on episode
+replace $a$ by $b$. Thus a straight semilog survival plot estimates
+the negative hazard from its slope. Exponential dwell times have
+constant hazard, so waiting longer in a state does not reduce the
+expected remaining wait. This describes random episodes, whereas a
+fixed delay would give a sharp cutoff in survival.
+
+\begin{proposition}{Stationary mean and excess noise}{l08-noise}
+Writing $\lambda=a+b$, the active fraction, stationary mean, and Fano
+factor are
+\begin{equation}\label{eq:l08-fano}
+ p=a/\lambda,\qquad m^*=rp/k_\phi,\qquad
+ \boxed{F=1+\frac{rb}{\lambda(k_\phi+\lambda)}}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Flux balance of switching gives $a(1-p)=bp$. The mean follows from
+$\dot m=r\mathbb E[G]-k_\phi m$. For the mixed moment
+$u=\mathbb E[G\ell]$, synthesis increases $G\ell$ by one in the
+active state, clearance subtracts $G$, and switching changes it by
+$\pm\ell$. Thus $\dot u=rp+am-(k_\phi+\lambda)u$ at stationary
+promoter occupancy. Substitution gives
+$\operatorname{Cov}(G,\ell)=u-pm^*=rp(1-p)/(k_\phi+\lambda)$.
+A birth changes $\ell^2$ by $2\ell+1$ and a death changes it by
+$-2\ell+1$. At stationarity this gives
+$0=2ru+rp-2k_\phi\mathbb E[\ell^2]+k_\phi m^*$.
+Subtracting $(m^*)^2$ from the resulting second moment gives
+$\operatorname{Var}(\ell)=m^*+(r/k_\phi)\operatorname{Cov}(G,\ell)$.
+Dividing by $m^*$ yields \eqref{eq:l08-fano}.
+\end{proof}
+As switching becomes fast with $p$ and $r$ held fixed, $F\to1$.
+When the promoter stays active ($b=0$ and $a>0$), the model reduces to
+constant synthesis. In one on episode the expected yield is $r/b$.
+The yield varies because both the duration and synthesis events vary.
+
+\begin{example}{Cross-check the burst picture}{l08-burst-check}
+Direct episode fits give about $37$ min off and $6$ min on, so
+$a\simeq 0.027\,\mathrm{min}^{-1}$, close to the observed magnitude
+$0.028\,\mathrm{min}^{-1}$ of the early fitted log-zero slope. If
+episodes are short relative to the off time and produce an effective
+five transcripts, the coarse rate is $5/37\simeq
+0.135\,\mathrm{min}^{-1}$, near the mean-fit $0.15\,\mathrm{min}^{-1}$.
+Including the on interval in the cycle gives $5/(37+6)\simeq
+0.116\,\mathrm{min}^{-1}$, illustrating the accuracy of the
+short-episode approximation. The zero-count slope probes activation
+in the rapid-production approximation. With an initially inactive,
+empty cell and finite $r$, activation and synthesis are two separate
+events, so the literal slope at $t=0$ is zero.
+\end{example}
+\textbf{Self-check.} A Fano factor near five does not specify five
+copies per burst. For $b\gg a,k_\phi$ the formula approaches $1+r/b$,
+while outside that regime it depends on the other rates. The effective
+burst scale inferred from the experiment is an estimate.
+
+\section{Negative feedback and one-site binding}\label{sec:l08-feedback}
+A centrifugal governor reduces the drive when the shaft rotates too
+quickly. This illustrates the sign of negative feedback. Its mechanical
+motion has no counterpart in the random occupancy of a DNA binding site.
+In a genetic circuit, a repressor can occupy an operator and reduce
+transcription. The LacI/IPTG example illustrates external control:
+IPTG binds the repressor and changes its ability to bind the operator,
+so expression can be controlled by a small molecule. Such a regulatory
+module can be used with a linked reporter in a heterologous system.
+
+For a protein concentration $x$ under constant synthesis $s$ and
+first-order removal $\gamma x$, $\dot x=s-\gamma x$. The steady
+concentration is $s/\gamma$, and the response time is $1/\gamma$.
+Increasing $s$ alone raises the initial slope and the plateau while
+leaving the fractional response time unchanged. To allow a strong
+initial drive at a modest target concentration, the gene product can
+repress production as it accumulates. Here $\gamma$ includes effective
+dilution if concentration is being modeled in growing cells.
+
+Hold free repressor concentration $c$ fixed and consider one operator.
+Let $k_{\mathrm{on}}$ be the binding coefficient with units of inverse
+concentration per time and $\beta_{\mathrm{off}}$ the unbinding rate in
+inverse time. During $\Delta t$ an unbound site becomes bound with
+probability $k_{\mathrm{on}}c\,\Delta t$, while a bound site becomes
+unbound with probability $\beta_{\mathrm{off}}\Delta t$, to first order.
+For bound probability $q$, gain comes from the unbound fraction $1-q$:
+\begin{align}
+ \dot q&=k_{\mathrm{on}}c(1-q)-\beta_{\mathrm{off}}q,\label{eq:l08-binding}\\
+ q(t)&=q^*+[q(0)-q^*]\ee^{-(k_{\mathrm{on}}c+\beta_{\mathrm{off}})t}.
+ \label{eq:l08-binding-relax}
+\end{align}
+\begin{definition}{Dissociation concentration and occupancy}{l08-kd}
+Setting \eqref{eq:l08-binding} to zero gives
+\begin{equation}\label{eq:l08-hill}
+ K_d=\beta_{\mathrm{off}}/k_{\mathrm{on}},\qquad
+ \boxed{q^*=\frac{c}{K_d+c},\qquad 1-q^*=\frac{1}{1+c/K_d}} .
+\end{equation}
+$K_d$ has units of concentration and gives half occupancy. The
+unbound fraction is a decreasing Hill function of order one.
+\end{definition}
+If binding equilibrates rapidly compared with changes in protein
+concentration, production can be averaged over occupancy. With maximal
+rate $s_{\max}$ in concentration per time and a completely blocked
+bound state, the effective production is $s_{\max}/(1+c/K_d)$.
+In autorepression $c$ rises with the gene product. A slow operator
+requires an explicit dynamical state, and appreciable leak would
+leave residual production even at saturation. At $c=0$ the site is
+unbound after equilibration, at $c=K_d$ production is half maximal,
+and at $c\gg K_d$ it scales as $K_d/c$. The quantitative comparison
+of feedback response times was deferred.
+
+\section*{Summary and exam checks}
+The mean tests the balance of average fluxes. The variance, zero
+fraction, and waiting-time statistics test the mechanism behind those
+fluxes. For a stationary count, start the recursion at zero. For
+switching, include the hidden promoter state before writing gain and
+loss. For repression, use the unbound fraction and check its direction
+by taking the high-concentration limit.
+
+\section*{Further Reading}
+\begin{itemize}
+\item \textit{Physical Models of Biological Systems}, course notes,
+Sections 8.6--8.9 and 9.1--9.3.1.
+\item Philip Nelson, \textit{Physical Models of Living Systems},
+Chapter 10, Section 10.4.
+\item I. Golding, J. Paulsson, S. M. Zawilski, and E. C. Cox,
+\textit{Real-time kinetics of gene activity in individual bacteria},
+Cell 123 (2005), 1025--1036.
+\end{itemize}
