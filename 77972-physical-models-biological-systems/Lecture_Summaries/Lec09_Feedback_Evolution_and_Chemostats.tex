@@ -2,620 +2,1176 @@
 % Academic year / semester: 2026--2027, A
 % Actual lecture number: Unknown | Document chapter: 09
 % Lecture date: 2026-12-22
+% Revised: 2026-12-22 (pedagogical deepening, misconception notes, figures, and verification)
 % Summary title: Feedback, Molecular Evolution, and Chemostats
 % Lecturer: Dr. Amir Erez (course syllabus)
-% Summarizer: Codex
+% Summarizer: Codex (revised by Antigravity)
 % Source: Lecture Transcripts/77972 2026-12-22 שעור א [8d30bacd-1c16-4cac-ad26-b51f00685027]_panopto.md
 % Session ID: 8d30bacd-1c16-4cac-ad26-b51f00685027
 % Recording: https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=8d30bacd-1c16-4cac-ad26-b51f00685027
 % Scope: 04:32--1:21:46 feedback; 1:21:46--1:51:38 JC69;
 % 1:52:26--2:30:37 positive feedback and chemostat setup.
 % Course notes: Sections 9.3--9.7, 10.1--10.2.2; introduction to nullclines.
-% Supplementary: explicit Hill derivatives, exact local rate, noise approximation,
-% JC branch composition and error propagation, nullcline expressions (solution deferred).
+% Supplementary: explicit concerted-binding derivation, Hill comparison table, exact vs.
+% strong-repression and delayed-ODE trajectories, noise approximation, JC branch
+% composition and error propagation, nullcline algebraic preview (solution deferred).
 \chapter{Feedback, Molecular Evolution, and Chemostats}\label{chap:l09}
 \textit{Lecture recording of 22 December 2026.}
 
-A cell must replenish depleted proteins and avoid accumulating excess.
-Negative feedback allows it to adjust synthesis while retaining its natural
-clearance rate. The same gain--loss reasoning estimates evolutionary
-distance from DNA sequences. Positive feedback then provides a contrasting
-growth mechanism, whose physical limits we study in a continuously fed culture.
+A cell must replenish depleted proteins quickly without wasting resources
+by overproducing them when they are already abundant. In an unregulated
+birth--death process, synthesis proceeds at the same rate whether the
+cell faces a shortage or a surplus. Negative autoregulation solves this
+problem by letting a product throttle its own synthesis while leaving its
+natural clearance rate intact. The same two-state gain--loss mathematics
+then estimates evolutionary distances from aligned DNA sequences.
+Finally, positive feedback provides the contrasting mechanism of
+autocatalytic growth, whose physical limits we formulate in a
+continuously fed chemostat.
 
 \section*{Learning objectives}
 \begin{itemize}
-\item Derive a Hill repression curve, its limits and its steepest region.
-\item Compare response times at matched protein setpoints and interpret noise and delay.
-\item Derive the Jukes--Cantor correction and infer what a sequence alignment can tell us.
-\item Construct and rescale a chemostat's coupled population and nutrient balances.
+\item Derive single-site and cooperative Hill repression curves, locate
+      their inflection points, and distinguish microscopic binding
+      models from phenomenological fits.
+\item Apply time-scale separation to write the negative-autoregulation
+      ODE, compute its local relaxation rate, and derive the factor-of-two
+      speedup under strong noncooperative repression.
+\item Interpret single-cell distribution snapshots, induction time courses,
+      fluctuation suppression, and delay-induced overshoot.
+\item Derive the Jukes--Cantor (JC69) transition probabilities, compose
+      evolutionary branches, and estimate genetic distance with uncertainty.
+\item Formulate and nondimensionalize the coupled chemostat balances,
+      verify total nutrient-equivalent conservation, and set up the
+      nullcline equations.
 \end{itemize}
 
 \section{From binding to a Hill response}\label{sec:l09-hill}
-Imagine a gene coding for a repressor that can bind its own operator.
-When the operator is occupied, transcription is blocked; when free,
-synthesis proceeds. Hold the free repressor concentration $c$ fixed
-during the binding experiment. Let $q$ be the probability of occupancy,
-$k_{\mathrm{on}}$ the association coefficient (inverse concentration per
-time), and $\beta_{\mathrm{off}}$ the dissociation rate (inverse time).
-The gain--loss equation from Chapter~\ref{chap:l08} gives
+\subsubsection*{Physical Motivation}
+In a constant-synthesis birth--death process, $\dot c = g_0 - \gamma c$,
+the production term $g_0$ is blind to the current concentration $c$.
+The cell cannot easily tune the clearance rate $\gamma = k_\phi + \ln 2/T_d$:
+spontaneous degradation $k_\phi$ depends on intrinsic biochemical stability,
+and the division rate $\ln 2/T_d$ is a global cell-cycle variable that
+cannot be enslaved to regulate a single protein species. Adjusting the
+synthesis rate $g(c)$ via a repressor binding to DNA is far more modular.
+
+\subsubsection*{One-Site Binding Recap}
+Hold the free repressor concentration $c$ fixed during the binding step.
+Let $q(t)$ be the probability that a single operator site is occupied
+(blocking transcription), $k_{\mathrm{on}}$ the association rate constant
+(units: concentration$^{-1}\cdot\text{time}^{-1}$), and
+$\beta_{\mathrm{off}}$ the dissociation rate (units: time$^{-1}$).
+From Chapter~\ref{chap:l08}, the gain--loss dynamics and steady-state
+occupancy are
 \begin{align}
- \dot q &= k_{\mathrm{on}}c(1-q)-\beta_{\mathrm{off}}q,\label{eq:l09-occupancy}\\
- K_d&=\beta_{\mathrm{off}}/k_{\mathrm{on}},\qquad
- q^*=\frac{c}{K_d+c},\quad 1-q^*=\frac{1}{1+c/K_d}.
+ \dot q &= k_{\mathrm{on}}c(1-q)-\beta_{\mathrm{off}}q,
+ \label{eq:l09-occupancy}\\
+ K_d &= \frac{\beta_{\mathrm{off}}}{k_{\mathrm{on}}},\qquad
+ q^* = \frac{c}{K_d+c},\qquad
+ 1-q^* = \frac{K_d}{K_d+c} = \frac{1}{1+c/K_d}.
  \label{eq:l09-one-site}
 \end{align}
-The occupancy relaxes at rate $k_{\mathrm{on}}c+\beta_{\mathrm{off}}$.
-At $c=K_d$ the operator is free half the time. The ratio of the
-rates determines the equilibrium curve; individual rates are needed
-to determine how rapidly it is reached.
+The dissociation constant $K_d$ has units of concentration: at $c=K_d$,
+the operator is free half the time. Notice an important kinetic subtlety:
+the equilibrium curve depends only on the \emph{ratio}
+$K_d = \beta_{\mathrm{off}}/k_{\mathrm{on}}$, whereas the relaxation rate
+toward occupancy equilibrium is the \emph{sum}
+$k_{\mathrm{on}}c+\beta_{\mathrm{off}}$. Thus steady-state occupancy
+measurements alone determine $K_d$ but cannot separate $k_{\mathrm{on}}$
+and $\beta_{\mathrm{off}}$.
+
+\subsubsection*{Cooperative Binding and the Hill Function}
+For a single site, the unbound fraction $1/(1+c/K_d)$ decays smoothly
+without an inflection point. Many biological dose--response curves are
+steeper, resembling switches around a threshold concentration.
 
 \begin{definition}{Decreasing Hill function}{l09-hill}
-For $n>0$, define $x=c/K_{1/2}$, where $K_{1/2}$ is a concentration.
-The normalized production response is
+For Hill coefficient $n>0$ and half-response concentration $K_{1/2}>0$,
+define the dimensionless concentration $x=c/K_{1/2}$. The normalized
+repressed production response is
 \begin{equation}\label{eq:l09-hill}
  H_n(x)=\frac{1}{1+x^n}.
 \end{equation}
-It equals $1/2$ at $x=1$, and $n$ is the Hill coefficient.
+It satisfies $H_n(0)=1$, $H_n(1)=1/2$, and $H_n(x)\to 0$ as $x\to\infty$.
 For one-site binding, $n=1$ and $K_{1/2}=K_d$.
 \end{definition}
-For an idealized concerted binding reaction between a free operator
-and $n$ repressor molecules, equilibrium gives the ratio of blocked to
-free operators proportional to $c^n$. Writing the ratio as
-$(c/K_{1/2})^n$ and normalizing the two weights gives
-\eqref{eq:l09-hill}. This argument assumes effectively two occupancy
-classes, with intermediate states negligible. For $n$ independent
-sites of equal $K_d$, the fraction with all sites free would be
-$(1+c/K_d)^{-n}$, while the fraction with at least one site free would
-be $1-[c/(K_d+c)]^n$. The biochemical blocking rule matters.
-In experimental fits a noninteger $n$ is a useful phenomenological
-measure of steepness, and $K_{1/2}$ need not be a microscopic $K_d$.
 
-For $x\ll1$, $H_n\simeq 1-x^n$; for $x\gg1$,
-$H_n\simeq x^{-n}$. Thus a log--log plot of the high-concentration
-tail has slope $-n$. The slope on ordinary axes follows from
+\textit{How does $x^n$ arise microscopically?} Consider an idealized
+\emph{concerted} binding reaction in which $n$ repressor molecules bind
+the operator simultaneously, $O_{\mathrm{free}} + nR \rightleftharpoons
+O_{\mathrm{bound}}$, with negligible intermediate states. At binding
+equilibrium, the ratio of blocked to free operators is proportional to
+$c^n$:
+\begin{equation}\label{eq:l09-concerted}
+ \frac{q^*}{1-q^*} = \frac{[O_{\mathrm{bound}}]}{[O_{\mathrm{free}}]}
+ = \left(\frac{c}{K_{1/2}}\right)^n = x^n
+ \quad\Longrightarrow\quad
+ 1-q^* = \frac{1}{1+x^n}.
+\end{equation}
+Notice that the biochemical blocking rule matters! If instead $n$ sites
+bind \emph{independently} with the same $K_d$, the probability that a
+given site is free is $(1+c/K_d)^{-1}$ and bound is $c/(K_d+c)$.
+Table~\ref{tab:l09-binding-models} contrasts the resulting laws.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of microscopic repression rules with $c/K_d$ or
+$x=c/K_{1/2}$. Only concerted two-state binding yields the exact Hill
+form \eqref{eq:l09-hill} for $n>1$.}
+\label{tab:l09-binding-models}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Binding mechanism & Active-promoter condition & Free/active fraction \\
+\midrule
+One site ($n=1$) & Site empty & $(1+c/K_d)^{-1}$ \\
+$n$ concerted sites & All-or-nothing complex & $(1+x^n)^{-1}$ \\
+$n$ independent sites & \emph{All} $n$ sites empty & $(1+c/K_d)^{-n}$ \\
+$n$ independent sites & \emph{At least one} site empty & $1-[c/(K_d+c)]^n$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In experimental dose--response fits, a \emph{noninteger} $n$ (such as
+$n=2.5$) frequently fits the data well. There is no simple microscopic
+model with $2.5$ binding sites; rather, $n$ is a phenomenological
+measure of cooperativity and steepness arising from multiple interacting
+steps, and $K_{1/2}$ need not equal a single-site $K_d$.
+
+\subsubsection*{Asymptotic Scaling and Inflection Point}
+In the low- and high-concentration limits,
+\begin{equation}\label{eq:l09-hill-limits}
+ H_n(x) \simeq \begin{cases}
+  1 - x^n, & x \ll 1,\\
+  x^{-n},  & x \gg 1.
+ \end{cases}
+\end{equation}
+Taking logarithms in the tail gives $\ln H_n(x) \simeq -n\ln x$, so the
+high-concentration slope on a log--log plot directly reads off $-n$.
+
+To locate the region of maximal control sensitivity on linear axes,
+differentiate \eqref{eq:l09-hill} twice:
 \begin{align}
- H_n'(x)&=-\frac{nx^{n-1}}{(1+x^n)^2},\label{eq:l09-hill-prime}\\
- H_n''(x)&=-\frac{n(n-1)x^{n-2}}{(1+x^n)^2}
-       +\frac{2n^2x^{2n-2}}{(1+x^n)^3} \notag\\
- &=\frac{nx^{n-2}[(n+1)x^n-(n-1)]}{(1+x^n)^3}.
+ H_n'(x) &= -\frac{n x^{n-1}}{(1+x^n)^2},\label{eq:l09-hill-prime}\\
+ H_n''(x) &= -\frac{n(n-1)x^{n-2}}{(1+x^n)^2}
+             +\frac{2n^2 x^{2n-2}}{(1+x^n)^3} \notag\\
+          &= \frac{n x^{n-2}\left[-(n-1)(1+x^n)+2nx^n\right]}{(1+x^n)^3}
+           = \frac{n x^{n-2}\left[(n+1)x^n-(n-1)\right]}{(1+x^n)^3}.
  \label{eq:l09-hill-second}
 \end{align}
+
 \begin{proposition}{Inflection point and sensitivity}{l09-inflection}
-For $n>1$, the unique interior inflection point is
+For $n>1$, $H_n(x)$ has a unique interior inflection point at
 \begin{equation}\label{eq:l09-inflection}
- \boxed{x_{\mathrm{inf}}=\left(\frac{n-1}{n+1}\right)^{1/n}}.
+ \boxed{x_{\mathrm{inf}} = \left(\frac{n-1}{n+1}\right)^{1/n}},
+ \qquad
+ H_n(x_{\mathrm{inf}}) = \frac{n+1}{2n}.
 \end{equation}
-At this point the negative slope reaches its greatest magnitude.
-At half response, $\dd H_n/\dd c=-n/(4K_{1/2})$.
+At $x=x_{\mathrm{inf}}$, the magnitude of the negative slope $|H_n'(x)|$
+is maximized. At half response ($x=1$), the dimensional slope is
+$\dd H_n/\dd c = -n/(4K_{1/2})$.
 \end{proposition}
-\textit{Significance.} Cooperative response can make production very
-sensitive to concentration near a chosen operating point.
-For $n=1$, $H_1''=2/(1+x)^3>0$, so no interior inflection exists.
-For $0<n<1$, the curvature is positive on $x>0$. The derivative
-remains negative for every $n>0$ and $x>0$; it is the second derivative
-that changes sign at the inflection point. This corrects a verbal
-slip in the lecture. In the limit $n\to\infty$, the curve approaches
-a switch at $x=1$ with narrow graded control.
+\textit{Significance:} Cooperativity ($n>1$) creates a sharp, tunable
+operating point where small changes in repressor concentration trigger
+large changes in synthesis.
+
+For $n=2$, $x_{\mathrm{inf}}=1/\sqrt{3}\simeq 0.577$ and
+$H_2(x_{\mathrm{inf}})=3/4$. For $n=4$, $x_{\mathrm{inf}}\simeq 0.880$
+and $H_4(x_{\mathrm{inf}})=5/8$. As $n\to\infty$, $x_{\mathrm{inf}}\to 1^-$
+and $H_n(x)$ approaches a step function switching sharply from $1$ to $0$
+at $c=K_{1/2}$. In that extreme limit, graded proportional control is
+lost: the response becomes essentially binary (typical biological Hill
+coefficients are moderate, often $n\approx 4$--$8$).
+
+\begin{remark}
+\textbf{Pitfall — slope vs.\ curvature at the inflection point.}
+During the lecture, the inflection point was briefly described as where
+``the derivative changes sign.'' In fact, \eqref{eq:l09-hill-prime} shows
+that $H_n'(x) < 0$ for \emph{every} $n>0$ and $x>0$ (the repression
+curve is strictly decreasing). It is the \emph{second} derivative
+$H_n''(x)$ that changes sign—from negative (concave down, accelerating
+decline) for $x<x_{\mathrm{inf}}$ to positive (concave up, decelerating
+decline) for $x>x_{\mathrm{inf}}$. For $n\le 1$, no positive root of
+\eqref{eq:l09-hill-second} exists: e.g., $H_1''(x)=2/(1+x)^3>0$ for all
+$x>0$.
+\end{remark}
+
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=2.1cm,y=3cm]
-\draw[->] (0,0)--(3.15,0) node[right] {$c/K_{1/2}$};
-\draw[->] (0,0)--(0,1.18) node[above] {$H_n$};
+\begin{tikzpicture}[x=2.2cm,y=3.1cm]
+\draw[->] (0,0)--(3.18,0) node[right] {$x = c/K_{1/2}$};
+\draw[->] (0,0)--(0,1.18) node[above] {$H_n(x)$};
 \draw[dashed,gray] (0,.5)--(1,.5)--(1,0);
 \draw (0,.5) node[left] {$1/2$} (0,1) node[left] {$1$};
 \draw (1,0) node[below] {$1$};
 \draw[primary,thick,domain=0:3,samples=120] plot (\x,{1/(1+\x)});
 \draw[exacol,thick,domain=0:3,samples=120] plot (\x,{1/(1+\x^2)});
 \draw[accent,thick,domain=0:3,samples=120] plot (\x,{1/(1+\x^4)});
-\node[primary,anchor=west] at (2.2,.35) {$n=1$};
-\node[exacol,anchor=west] at (2.2,.17) {$n=2$};
-\node[accent,anchor=west] at (2.2,.045) {$n=4$};
-\fill[exacol] (.577,.75) circle (1.3pt);
+\node[primary,anchor=west] at (2.15,.39) {$n=1$};
+\node[exacol,anchor=west] at (2.15,.23) {$n=2$};
+\node[accent,anchor=west] at (2.15,.085) {$n=4$};
+\fill[exacol] (.577,.75) circle (1.4pt);
+\draw[<-,exacol,thin] (.577,.77)--(.92,.92) node[right,font=\footnotesize] {$x_{\mathrm{inf}}(n=2)\simeq 0.58$};
+\fill[accent] (.880,.625) circle (1.4pt);
 \end{tikzpicture}
-\caption{Calculated Hill repression curves. All cross at half response;
-the dot marks the inflection of the $n=2$ curve.}
+\caption{Calculated decreasing Hill curves for $n=1,2,4$. All curves
+cross $(1,1/2)$; the filled dots mark the interior inflection points
+for $n=2$ ($x_{\mathrm{inf}}=1/\sqrt{3}\simeq 0.58$, $H_2=0.75$) and
+$n=4$ ($x_{\mathrm{inf}}\simeq 0.88$, $H_4=0.625$). The $n=1$ curve is
+everywhere convex and has no interior inflection.}
 \label{fig:l09-hill}
 \end{figure}
-\begin{example}{Oxygen binding}{l09-oxygen}
-Myoglobin has one oxygen-binding site and a hyperbolic saturation curve.
-Hemoglobin has four interacting oxygen-binding sites and a sigmoidal
-saturation curve. The bound fraction has the increasing form $1-H_n$.
-A Hill fit summarizes the cooperativity; its exponent need not equal
-the number of sites. Oxygen saturation itself is a binding observable,
-independent of the feedback-regulation application.
+
+\begin{example}{Oxygen binding: myoglobin vs.\ hemoglobin}{l09-oxygen}
+Myoglobin has a single oxygen-binding site and displays a hyperbolic
+saturation curve ($n=1$). Hemoglobin has four interacting oxygen-binding
+sites and displays a sigmoidal saturation curve with an inflection point.
+The \emph{bound} fraction has the increasing Hill form $1-H_n(x) =
+x^n/(1+x^n)$. Just by inspecting whether the curve has an inflection
+point, one distinguishes cooperative from noncooperative binding—even
+though the empirical Hill exponent need not equal the exact number of
+sites. Note that oxygen saturation is a binding curve in its own right,
+independent of any feedback-regulation loop.
 \end{example}
 
+\textbf{Self-check.} Why does $H_n$ fail to have an inflection point when
+$0<n<1$? Check \eqref{eq:l09-hill-second}: the factor $n-1$ is negative,
+so $(n+1)x^n - (n-1) > 0$ for all $x>0$, giving $H_n''(x)>0$ everywhere.
+
 \section{Negative autoregulation and local recovery}\label{sec:l09-feedback}
-A cell can often regulate synthesis more directly than its division
-rate or the spontaneous chemical lifetime of a particular protein.
-A repressor that inhibits its own synthesis implements such control.
-Assume constant maximal synthesis capacity per unit volume $g_{\max}$
-(concentration per time), first-order clearance with rate $k_\phi$,
-balanced exponential cell growth with division time $T_d$, and a
-well-mixed concentration $c=N/V$. For exponential volume growth,
-$\dot V/V=\ln 2/T_d$, and differentiation of $N/V$ gives a dilution
-term even if existing molecules survive. Independent first-order
-loss contributions add:
+\subsubsection*{Physical Motivation and Time-Scale Separation}
+Now couple the repressor to its own gene: a protein (or RNA) of
+concentration $c(t)=N(t)/V(t)$ acts as a negative regulator (directly,
+or through an intermediate chain $c\to d\to e\dashv c$) of its own
+synthesis. Two processes remove $c$:
+\begin{enumerate}
+\item Spontaneous molecular degradation at first-order rate $k_\phi$.
+\item Dilution from balanced exponential cell growth: if the cell
+      volume doubles in time $T_d$, then $V(t)=V_0 2^{t/T_d} =
+      V_0 \ee^{(\ln 2/T_d)t}$, so $\dot V/V = \ln 2/T_d$. Differentiating
+      $c=N/V$ gives $\dot c = \dot N/V - c\dot V/V$.
+\end{enumerate}
+Independent first-order loss rates add, giving the effective clearance
+rate and lifetime
 \begin{equation}\label{eq:l09-tau}
- \gamma=\frac{1}{\tau_{\mathrm{tot}}}=k_\phi+\frac{\ln 2}{T_d}.
+ \gamma = \frac{1}{\tau_{\mathrm{tot}}} = k_\phi + \frac{\ln 2}{T_d}.
 \end{equation}
-When binding and unbinding equilibrate much faster than $c$ changes,
-the free fraction at each instantaneous $c$ controls synthesis.
-Binding equilibrium can coexist with continuous driven production and
-clearance.
+Notice the units: $k_\phi$, $\ln 2/T_d$, and $\gamma$ all have units of
+time$^{-1}$; $\tau_{\mathrm{tot}}$ has units of time.
+
+To plug the steady-state Hill function $H_n(c/K_{1/2})$ directly into
+the concentration ODE, we invoke a \emph{time-scale separation}: the
+binding and unbinding of the repressor to its operator occur much faster
+than changes in the bulk concentration $c$:
+\begin{equation}\label{eq:l09-tss}
+ \frac{1}{k_{\mathrm{on}}c + \beta_{\mathrm{off}}} \ll \tau_{\mathrm{tot}}.
+\end{equation}
+Physically, operator occupancy reaches quasi-equilibrium instantaneously
+at each value of $c(t)$, long before synthesis or clearance can
+appreciably alter $c(t)$.
+
+\begin{remark}
+\textbf{Misconception — fast binding equilibrium vs.\ driven steady state.}
+A frequent point of confusion is mixing up \emph{two} distinct steady
+states: (1) the fast microscopic binding equilibrium of the repressor on
+the operator (setting $\dot q = 0$ at fixed $c$), and (2) the slow
+macroscopic steady state of the protein concentration itself (setting
+$\dot c = 0$, where synthesis balances degradation and dilution). Even
+when the operator is in rapid thermodynamic binding equilibrium, the
+overall cellular protein pool is a \emph{driven non-equilibrium steady
+state} with continuous production and removal.
+\end{remark}
+
 \begin{proposition}{Autorepressed concentration dynamics}{l09-ode}
+Under time-scale separation \eqref{eq:l09-tss}, with maximal synthesis
+rate $g_{\max}$ (units: concentration$\cdot$time$^{-1}$, realized when
+$c=0$ and no repressor is bound),
 \begin{equation}\label{eq:l09-ode}
- \boxed{\dot c=F(c)=f(c)-\gamma c,\qquad
- f(c)=g_{\max}H_n(c/K_{1/2}).}
+ \boxed{\dot c = F(c) = f(c) - \gamma c,\qquad
+ f(c) = g_{\max} H_n\!\left(\frac{c}{K_{1/2}}\right).}
 \end{equation}
 \end{proposition}
-\textit{Significance.} Both reduced synthesis at high concentration
-and increased linear loss drive the protein inventory toward a target.
-This deterministic equation approximates concentration in a large-copy
-or sufficiently averaged system. For a noisy small-copy system
-$\mathbb E[f(c)]$ generally differs from $f(\mathbb E[c])$.
+\textit{Significance:} Both reduced synthesis when $c>c^*$ and increased
+linear loss pull the concentration back toward its unique setpoint $c^*$.
+(This deterministic ODE approximates a well-mixed, large-copy-number
+mean; at low copy number with nonlinear $f$, generally
+$\mathbb E[f(c)] \neq f(\mathbb E[c])$.)
 
-For $g_{\max},\gamma,K_{1/2}>0$, $F(0)=g_{\max}$, $F(c)<0$ for
-large $c$ and $F'(c)<0$ for $c>0$. By continuity and strict decrease,
-there is a unique positive fixed point $c^*$ satisfying
-$f(c^*)=\gamma c^*$. On either side the sign of $F$ restores $c$.
-Compare to an unregulated gene with the same loss and target,
-$f_0=\gamma c^*$; its solution is
-$c(t)=c^*+[c(0)-c^*]\ee^{-\gamma t}$. Holding the maximum production
-rate fixed instead would change the target.
+\subsubsection*{Graphical Stability and Fair Comparison}
+For $g_{\max},\gamma,K_{1/2}>0$: at $c=0$, $F(0)=g_{\max}>0$; as
+$c\to\infty$, $F(c)\to -\infty$; and $F'(c)=f'(c)-\gamma < 0$ for all
+$c>0$. Hence there is a \emph{unique} positive fixed point $c^*$ where
+the production curve intersects the loss line, $f(c^*)=\gamma c^*$.
+Below $c^*$, production exceeds loss ($\dot c>0$); above $c^*$, loss
+exceeds production ($\dot c<0$).
+
+\begin{remark}
+\textbf{Pitfall — how to compare regulated and unregulated genes fairly.}
+If we compared a regulated gene with $g_{\max}$ against an unregulated
+gene with constant rate $g_{\max}$, the two circuits would have completely
+different steady-state concentrations $c^*$. To isolate the effect of
+feedback itself, match the \emph{target} $c^*$ and clearance rate
+$\gamma$: set the unregulated gene's constant production to
+$g_0 = \gamma c^*$, yielding $c(t)=c^*+[c(0)-c^*]\ee^{-\gamma t}$.
+Because $H_n(c^*/K_{1/2})<1$, matching $c^*$ requires the regulated gene
+to have a larger \emph{maximal} rate $g_{\max} = \gamma c^*/H_n(c^*/K_{1/2})
+> g_0$. That extra headroom is precisely what drives rapid recovery when
+$c<c^*$.
+\end{remark}
+
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=2.2cm,y=1.5cm]
+\begin{tikzpicture}[x=2.25cm,y=1.5cm]
 \draw[->] (0,0)--(3.2,0) node[right] {$c/c^*$};
-\draw[->] (0,0)--(0,3.2) node[above] {rate$/ (\gamma c^*)$};
-\draw[accent,thick] (0,0)--(3,3) node[right] {loss};
-\draw[gray,thick] (0,1)--(3,1) node[right] {constant};
+\draw[->] (0,0)--(0,3.2) node[above] {rate $/ (\gamma c^*)$};
+\draw[accent,thick] (0,0)--(3,3) node[right] {loss $\gamma c$};
+\draw[gray,thick] (0,1)--(3,1) node[right] {const.\ $g_0$};
 \draw[primary,thick,domain=0:3,samples=100] plot (\x,{3/(1+2*\x)});
-\node[primary] at (.64,2.65) {repressed};
+\node[primary,anchor=west] at (.18,2.7) {repressed $f(c)$};
 \draw[dashed] (1,0) node[below] {$1$}--(1,1);
 \fill (1,1) circle (1.5pt);
-\draw[->,very thick,exacol] (.5,.16)--(.9,.16);
-\draw[->,very thick,exacol] (1.7,.16)--(1.12,.16);
+\draw[->,very thick,exacol] (.45,.16)--(.92,.16);
+\draw[->,very thick,exacol] (1.75,.16)--(1.12,.16);
 \end{tikzpicture}
-\caption{Illustrative matched-setpoint fluxes ($n=1$, $c^*/K_d=2$).
-The vertical difference of production and loss is the net drift.
-The arrows below the curves indicate its sign.}
+\caption{Matched-setpoint flux diagram ($n=1$, $c^*/K_d=2$, so
+$g_{\max}=3\gamma c^*$). The vertical gap $f(c)-\gamma c$ is the net
+drift $\dot c$. Negative feedback widens the gap on both sides of $c^*$,
+providing a stronger restoring drift than constant production $g_0$.}
 \label{fig:l09-flux}
 \end{figure}
 
 \begin{theorem}{Local relaxation rate}{l09-local}
-Set $c=c^*+\delta c$, with $|\delta c|\ll c^*$. Taylor expansion yields
+Write $c(t) = c^* + \delta c(t)$ with $|\delta c|\ll c^*$. Expanding
+\eqref{eq:l09-ode} to first order around $c^*$ gives
 \begin{align}
- \delta\dot c&=F(c^*)+F'(c^*)\delta c+O(\delta c^2)
- \simeq-\lambda\delta c,\label{eq:l09-linear}\\
- \lambda&=\gamma-f'(c^*)
- =\gamma\left[1+\frac{n(c^*/K_{1/2})^n}{1+(c^*/K_{1/2})^n}\right],
- \qquad \boxed{\tau_{\mathrm{eff}}=1/\lambda}.
+ \delta\dot c &= F(c^*) + F'(c^*)\delta c + O(\delta c^2)
+               \simeq -\lambda\,\delta c,
+ \label{eq:l09-linear}\\
+ \lambda &= \gamma - f'(c^*)
+          = \gamma\left[1 + \frac{n(c^*/K_{1/2})^n}{1+(c^*/K_{1/2})^n}\right],
+ \qquad \boxed{\tau_{\mathrm{eff}} = \frac{1}{\lambda}}.
  \label{eq:l09-rate}
 \end{align}
 \end{theorem}
 \begin{proof}
-Write $u=(c/K_{1/2})^n$, so $u'=nu/c$. Then
-$f'(c)=-f(c)nu/[c(1+u)]$. Use $f(c^*)=\gamma c^*$.
-Integrating $\delta\dot c=-\lambda\delta c$ gives
-$\delta c(t)=\delta c(0)\ee^{-\lambda t}$.
+Let $u=(c/K_{1/2})^n$, so $u'=nu/c$ and $f(c)=g_{\max}/(1+u)$.
+Differentiating gives
+\[
+ f'(c) = -g_{\max}\frac{u'}{(1+u)^2}
+       = -f(c)\frac{u'}{1+u}
+       = -f(c)\frac{n u}{c(1+u)}.
+\]
+Evaluating at the fixed point where $f(c^*)=\gamma c^*$ yields
+$f'(c^*) = -\gamma n u^*/(1+u^*)$. Since $F(c^*)=0$,
+$\lambda = -F'(c^*) = \gamma - f'(c^*)$ yields \eqref{eq:l09-rate}.
+Integrating $\delta\dot c = -\lambda\,\delta c$ gives
+$\delta c(t) = \delta c(0)\ee^{-\lambda t}$.
 \end{proof}
-\textit{Significance.} The added negative production slope increases the
-restoring rate at fixed clearance; the limiting factor is $n+1$ for
-strong repression. For $c^*\ll K_{1/2}$, $\lambda\to\gamma$.
-At half response the factor is $1+n/2$.
-The spring analogy describes a restoring drift: stronger slope means
-faster recovery in this first-order system. An inertial spring has
-a second dynamical variable and can oscillate even without a delay.
+\textit{Significance:} The negative slope of synthesis adds directly to
+the clearance rate $\gamma$; in the strong-repression limit
+($c^*\gg K_{1/2}$), local relaxation speeds up by a factor of $n+1$.
+
+Table~\ref{tab:l09-rates} summarizes the limiting regimes. It is useful
+to picture a steeper restoring slope as a \emph{stiffer spring} pulling
+deviations back toward $c^*$. However, recognize where this analogy
+breaks down: a mechanical mass--spring oscillator is a second-order
+system with inertia (velocity), so it can oscillate spontaneously. By
+contrast, the scalar ODE \eqref{eq:l09-ode} is first order and strictly
+overdamped—it can only approach $c^*$ monotonically unless an extra
+variable or delay is added (Section~\ref{sec:l09-experiments}).
+
+\begin{table}[htbp]
+\centering
+\caption{Local relaxation rate $\lambda = \tau_{\mathrm{eff}}^{-1}$
+around the fixed point $c^*$ for negative autoregulation with Hill
+exponent $n$.}
+\label{tab:l09-rates}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & Condition & Local rate $\lambda / \gamma$ \\
+\midrule
+Weak repression & $c^* \ll K_{1/2}$ & $\simeq 1$ (no speedup) \\
+Half-response & $c^* = K_{1/2}$ & $1 + n/2$ \\
+Strong repression & $c^* \gg K_{1/2}$ & $\simeq n + 1$ (for $n=1$: factor of $2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Self-check.} Suppose $n=1$ and you increase $g_{\max}$ while
+holding $K_d$ and $\gamma$ fixed. The setpoint $c^*$ rises, so
+$u^*=c^*/K_d$ increases, and $\lambda/\gamma = 1 + u^*/(1+u^*)$ moves
+closer to $2$. Raising $g_{\max}$ pushes the cell deeper into the
+strong-repression regime.
 
 \section{The factor of two for strong repression}\label{sec:l09-factor}
-The calculation performed in class uses $n=1$ and $c\gg K_d$.
-The full fixed point solves $c^*(1+c^*/K_d)=g_{\max}\tau_{\mathrm{tot}}$;
-taking the positive root yields
-$c^*=\tfrac{K_d}{2}(\sqrt{1+4g_{\max}\tau_{\mathrm{tot}}/K_d}-1)$.
-When $g_{\max}\tau_{\mathrm{tot}}\gg K_d$, approximate
-$f(c)\simeq g_{\max}K_d/c$. Define $Y=c^2$ (concentration squared).
-\begin{align}
- \dot c&\simeq\frac{g_{\max}K_d}{c}-\frac{c}{\tau_{\mathrm{tot}}},
- \label{eq:l09-strong}\\
- \dot Y&=2c\dot c=2g_{\max}K_d-\frac{2Y}{\tau_{\mathrm{tot}}},
- \qquad Y^*=g_{\max}K_d\tau_{\mathrm{tot}}.\label{eq:l09-square}
-\end{align}
-Here $Y^*$ implies the approximate setpoint
-$c^*\simeq\sqrt{g_{\max}K_d\tau_{\mathrm{tot}}}$,
-which indeed greatly exceeds $K_d$ under the stated condition.
-With $c_0=c(t_0)$ in the strong-repression regime, subtract the fixed
-point and integrate:
-\begin{align}
- Y(t)-Y^*&=(c_0^2-Y^*)\ee^{-2(t-t_0)/\tau_{\mathrm{tot}}},\label{eq:l09-square-sol}\\
- \frac{c(t)}{c^*}&\simeq\left[1+
- \left(\frac{c_0^2}{(c^*)^2}-1\right)
- \ee^{-2(t-t_0)/\tau_{\mathrm{tot}}}\right]^{1/2}.\label{eq:l09-root}
-\end{align}
-At long times use $(1+z)^{1/2}=1+z/2+O(z^2)$:
-\begin{equation}\label{eq:l09-two}
- \frac{c(t)}{c^*}-1\simeq\frac{1}{2}
- \left(\frac{c_0^2}{(c^*)^2}-1\right)\ee^{-2(t-t_0)/\tau_{\mathrm{tot}}},
- \qquad \boxed{\tau_{\mathrm{eff}}\simeq\tau_{\mathrm{tot}}/2}.
+\subsubsection*{Derivation via a Linearizing Substitution}
+In class, the factor-of-two speedup was derived explicitly for $n=1$
+($K_{1/2}=K_d$) in the strong-repression regime $c\gg K_d$. First check
+consistency: the exact fixed point solves $c^*(1+c^*/K_d) =
+g_{\max}\tau_{\mathrm{tot}}$, whose positive root is
+\begin{equation}\label{eq:l09-exact-cstar}
+ c^* = \frac{K_d}{2}\left(\sqrt{1+\frac{4g_{\max}\tau_{\mathrm{tot}}}{K_d}}-1\right).
 \end{equation}
-\textit{Significance.} The late-time distance from the setpoint shrinks
-by a factor $\ee$ in about half the unregulated relaxation time.
-The approximation $g_{\max}K_d/c$ is singular at zero, while actual
-initial production is finite, $g_{\max}$. Use the full equation for
-induction from an empty cell. The factor of two is a limiting local
-result, rather than a universal halving of every rise-time metric.
+When $g_{\max}\tau_{\mathrm{tot}} \gg K_d$, we indeed have $c^* \gg K_d$.
+Once $c(t) \gg K_d$ (say for $t \ge t_0$), drop the $1$ in the
+denominator of \eqref{eq:l09-ode}:
+\begin{equation}\label{eq:l09-strong}
+ \dot c \simeq \frac{g_{\max}K_d}{c} - \frac{c}{\tau_{\mathrm{tot}}}.
+\end{equation}
+Multiply through by $2c$ and introduce the auxiliary variable $Y = c^2$
+(units: concentration$^2$), so $\dot Y = 2c\dot c$:
+\begin{equation}\label{eq:l09-square}
+ \dot Y = 2g_{\max}K_d - \frac{2Y}{\tau_{\mathrm{tot}}}
+        = -\frac{2}{\tau_{\mathrm{tot}}}(Y - Y^*),
+ \qquad Y^* = g_{\max}K_d\tau_{\mathrm{tot}}.
+\end{equation}
+Both sides of \eqref{eq:l09-square} have units of
+concentration$^2$/time. The fixed point is $Y^* = g_{\max}K_d\tau_{\mathrm{tot}}$,
+giving $c^* \simeq \sqrt{g_{\max}K_d\tau_{\mathrm{tot}}}$. Subtracting
+$Y^*$ and integrating from $t_0$ (with $c_0 = c(t_0)$) gives
+\begin{align}
+ Y(t) - Y^* &= (c_0^2 - Y^*)\ee^{-2(t-t_0)/\tau_{\mathrm{tot}}},
+ \label{eq:l09-square-sol}\\
+ \frac{c(t)}{c^*} &\simeq \left[1 +
+ \left(\frac{c_0^2}{(c^*)^2}-1\right)
+ \ee^{-2(t-t_0)/\tau_{\mathrm{tot}}}\right]^{1/2}.
+ \label{eq:l09-root}
+\end{align}
+At long times ($2(t-t_0)\gg\tau_{\mathrm{tot}}$), the exponential term
+is small compared with $1$. Using $(1+z)^{1/2} = 1 + z/2 + O(z^2)$ yields
+\begin{equation}\label{eq:l09-two}
+ \frac{c(t)}{c^*} - 1 \simeq \frac{1}{2}
+ \left(\frac{c_0^2}{(c^*)^2}-1\right)\ee^{-2(t-t_0)/\tau_{\mathrm{tot}}},
+ \qquad \boxed{\tau_{\mathrm{eff}} \simeq \frac{\tau_{\mathrm{tot}}}{2}}.
+\end{equation}
+\textit{Significance:} In strong noncooperative autorepression, the
+late-time distance from the setpoint shrinks by a factor $\ee$ in half
+the unregulated relaxation time—matching the $n=1$ entry of
+Theorem~\ref{thm:l09-local}.
+
+\begin{remark}
+\textbf{Pitfall — singularity at $c=0$ and rise-time metrics.}
+The approximate term $g_{\max}K_d/c$ diverges as $c\to 0$, whereas the
+true initial synthesis rate is the finite constant $g_{\max}$. Thus
+\eqref{eq:l09-strong} cannot be taken literally at $c=0$; use the full
+Hill ODE during early induction from an empty cell. Similarly, the factor
+of two applies to the \emph{local asymptotic} relaxation time
+$\tau_{\mathrm{eff}}$, not universally to the time required to climb from
+$0$ to $c^*/2$ (which can be even faster when $g_{\max}\gg g_0$, as
+Figure~\ref{fig:l09-induction} demonstrates).
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.0cm,y=3.0cm]
+\draw[->] (0,0)--(3.12,0) node[right] {$t/\tau_{\mathrm{tot}}$};
+\draw[->] (0,0)--(0,1.42) node[above] {$c(t)/c^*$};
+\draw[dashed,gray] (0,1)--(3.05,1);
+\draw (0,1) node[left] {$1$} (0,.5) node[left] {$0.5$};
+\foreach \tx in {1,2,3} \draw (\tx,0.02)--(\tx,-0.02) node[below] {$\tx$};
+% Unregulated: 1 - exp(-s)
+\draw[gray,thick,smooth] plot coordinates {
+(0.0,0.000) (0.1,0.095) (0.2,0.181) (0.3,0.259) (0.4,0.330) (0.5,0.393)
+(0.6,0.451) (0.7,0.503) (0.8,0.551) (0.9,0.593) (1.0,0.632) (1.1,0.667)
+(1.2,0.699) (1.3,0.727) (1.4,0.753) (1.5,0.777) (1.6,0.798) (1.7,0.817)
+(1.8,0.835) (1.9,0.850) (2.0,0.865) (2.1,0.878) (2.2,0.889) (2.3,0.900)
+(2.4,0.909) (2.5,0.918) (2.6,0.926) (2.7,0.933) (2.8,0.939) (2.9,0.945) (3.0,0.950)};
+% Strong-repression sqrt(1 - exp(-2s))
+\draw[accent,densely dashed,thick,smooth] plot coordinates {
+(0.0,0.000) (0.1,0.426) (0.2,0.574) (0.3,0.672) (0.4,0.742) (0.5,0.795)
+(0.6,0.836) (0.7,0.868) (0.8,0.893) (0.9,0.914) (1.0,0.930) (1.1,0.943)
+(1.2,0.954) (1.3,0.962) (1.4,0.969) (1.5,0.975) (1.6,0.979) (1.7,0.983)
+(1.8,0.986) (1.9,0.989) (2.0,0.991) (2.1,0.992) (2.2,0.994) (2.3,0.995)
+(2.4,0.996) (2.5,0.997) (2.6,0.997) (2.7,0.998) (2.8,0.998) (2.9,0.998) (3.0,0.999)};
+% Exact Hill ODE n=1, c*/Kd = 9
+\draw[primary,thick,smooth] plot coordinates {
+(0.0,0.000) (0.1,0.356) (0.2,0.514) (0.3,0.621) (0.4,0.698) (0.5,0.758)
+(0.6,0.804) (0.7,0.841) (0.8,0.870) (0.9,0.894) (1.0,0.913) (1.1,0.928)
+(1.2,0.941) (1.3,0.952) (1.4,0.960) (1.5,0.967) (1.6,0.973) (1.7,0.978)
+(1.8,0.981) (1.9,0.985) (2.0,0.987) (2.1,0.990) (2.2,0.991) (2.3,0.993)
+(2.4,0.994) (2.5,0.995) (2.6,0.996) (2.7,0.997) (2.8,0.997) (2.9,0.998) (3.0,0.998)};
+% Delayed ODE n=1, c*/Kd = 9, delta = 0.12 tau_tot
+\draw[exacol,thick,dashdotted,smooth] plot coordinates {
+(0.00,0.000) (0.05,0.488) (0.10,0.952) (0.12,1.131) (0.15,1.245) (0.18,1.270)
+(0.20,1.273) (0.25,1.260) (0.30,1.239) (0.40,1.198) (0.50,1.163) (0.60,1.134)
+(0.80,1.089) (1.00,1.059) (1.20,1.039) (1.50,1.021) (1.80,1.011) (2.10,1.006)
+(2.40,1.003) (2.70,1.002) (3.00,1.001)};
+\draw[fill=white,draw=gray!50,rounded corners=1pt] (1.35,0.06) rectangle (3.06,0.52);
+\draw[primary,thick] (1.42,0.42)--(1.64,0.42) node[right,font=\scriptsize,text=black] {exact ($n=1,\,c^*/K_d=9$)};
+\draw[accent,densely dashed,thick] (1.42,0.31)--(1.64,0.31) node[right,font=\scriptsize,text=black] {$\sqrt{1-\ee^{-2t/\tau_{\mathrm{tot}}}}$};
+\draw[gray,thick] (1.42,0.19)--(1.64,0.19) node[right,font=\scriptsize,text=black] {unregulated $1-\ee^{-t/\tau_{\mathrm{tot}}}$};
+\draw[exacol,thick,dashdotted] (1.42,0.095)--(1.64,0.095) node[right,font=\scriptsize,text=black] {delayed ($\Delta=0.12\,\tau_{\mathrm{tot}}$)};
+\end{tikzpicture}
+\caption{Calculated induction trajectories from $c(0)=0$ at matched
+setpoint $c^*$ (numerical integration of \eqref{eq:l09-ode} and
+\eqref{eq:l09-delay}, \emph{not} experimental data). Autoregulation
+accelerates the rise dramatically compared with constant production; the
+strong-repression approximation slightly overpredicts early growth due to
+its $1/c$ singularity at $c=0$. Introducing a finite production delay
+$\Delta$ produces an overshoot past $c^*$, qualitatively capturing the
+behavior seen in live-cell induction experiments.}
+\label{fig:l09-induction}
+\end{figure}
 
 \begin{example}{Matched protein inventories}{l09-response}
-Take $c^*=9K_d$, $n=1$ and $\tau_{\mathrm{tot}}=60\,\mathrm{min}$.
-Set $g_{\max}=\gamma c^*(1+9)=10\gamma c^*$ and use constant
-production $\gamma c^*$ in the control. Equation~\eqref{eq:l09-rate}
-gives $\lambda=(1+9/10)/60\,\mathrm{min}^{-1}$, hence
-$\tau_{\mathrm{eff}}=31.6\,\mathrm{min}$. The time for a sufficiently small
-perturbation to halve is $\ln 2/\lambda\simeq21.9\,\mathrm{min}$,
-compared with $41.6\,\mathrm{min}$ without feedback.
+Take $c^*=9K_d$, $n=1$, and $\tau_{\mathrm{tot}}=60\,\mathrm{min}$
+($\gamma = 1/60\,\mathrm{min}^{-1}$). Matching $c^*$ requires
+$g_{\max} = \gamma c^*(1+9) = 10\gamma c^*$, versus constant production
+$g_0 = \gamma c^*$ in the unregulated control. From \eqref{eq:l09-rate},
+\[
+ \lambda = \gamma\left(1+\frac{9}{10}\right) = \frac{1.9}{60}\,\mathrm{min}^{-1}
+ \simeq 0.0317\,\mathrm{min}^{-1},
+ \qquad \tau_{\mathrm{eff}} = \frac{1}{\lambda} \simeq 31.6\,\mathrm{min}.
+\]
+A small perturbation decays by half in $\ln 2/\lambda \simeq 21.9\,\mathrm{min}$,
+compared with $60\ln 2 \simeq 41.6\,\mathrm{min}$ without feedback.
+(By comparison, the strong-repression formula $c^*\simeq
+\sqrt{g_{\max}K_d\tau_{\mathrm{tot}}} = \sqrt{90}\,K_d \simeq 9.49K_d$
+differs from $9K_d$ by about $5\%$.)
 \end{example}
-\textbf{Method.} Find the target by balancing fluxes, differentiate
-the net drift, evaluate at the target, and invert the magnitude of its
-negative derivative. Keep the perturbation small when using the
-linearization.
+
+\subsubsection*{Method: Finding Local Recovery Times}
+\begin{enumerate}
+\item Write the net drift $F(c) = f(c) - \gamma c$, checking units of
+      every term (concentration/time).
+\item Solve $F(c^*)=0$ for the steady-state setpoint $c^*$.
+\item Differentiate $F(c)$ with respect to $c$ and evaluate at $c^*$;
+      confirm stability ($F'(c^*)<0$).
+\item Read off $\lambda = -F'(c^*)$ and $\tau_{\mathrm{eff}}=1/\lambda$;
+      state that the exponential decay holds for small perturbations
+      $|\delta c|\ll c^*$.
+\end{enumerate}
 
 \section{Experiments, fluctuations, and delay}\label{sec:l09-experiments}
-Becskei and Serrano (2000) used a synthetic bacterial TetR--GFP circuit.
-TetR inhibits its own expression and GFP fluorescence reports abundance.
-Two different ways of disabling feedback gave broad fluorescence
-histograms; retaining feedback gave a narrower histogram. Each histogram
-counts cells in intensity bins at a snapshot, with fluorescence in
-uncalibrated units. It measures population variation, so differences
-in cell size, expression capacity or reporter calibration can contribute.
-Using two control perturbations helps test whether the effect is due
-to feedback rather than an incidental change caused by one intervention.
+\subsubsection*{Static Snapshots: Noise Suppression in \textit{E. coli}}
+Becskei and Serrano (2000) built a synthetic negative-autoregulation
+circuit in \textit{E. coli} using a TetR--GFP fusion: TetR represses its
+own promoter, while GFP fluorescence acts as an uncalibrated proxy for
+protein copy number. (Why is \textit{E. coli} ubiquitous in such studies?
+It is a versatile representative bacterium, and a positive feedback loop
+of accumulated genetic tools makes it unusually tractable.) Crucially,
+they disabled the negative feedback in \emph{two different ways}—a
+classic biological control against the risk that a single perturbation
+causes an unrelated artifact. Snapshot fluorescence histograms across
+thousands of cells were broad in both feedback-disabled controls and
+markedly narrower when autoregulation was intact.
 
-A quantitative interpretation supplements the restoring-slope argument.
-Near a stable fixed point, model approximately Gaussian concentration
-fluctuations with a linear drift and white noise,
-$\dd\delta c=-\lambda\delta c\,\dd t+\sqrt{D_c}\,\dd W$.
-Here $W$ is a Wiener process with increment variance $\dd t$ and
-$D_c$ has units concentration squared per time. The mean obeys the
-linear relaxation law, and the variance $v$ satisfies
-$\dot v=-2\lambda v+D_c$ (the squared noise increment contributes
-$D_c\dd t$). Thus
+To connect this observation quantitatively to the restoring slope
+$\lambda$, model small fluctuations near $c^*$ as a linear drift plus
+white noise (an Ornstein--Uhlenbeck process):
+\begin{equation}\label{eq:l09-ou}
+ \dd\delta c = -\lambda\,\delta c\,\dd t + \sqrt{D_c}\,\dd W,
+\end{equation}
+where $W$ is a Wiener process ($\operatorname{Var}(\dd W)=\dd t$) and
+$D_c$ is the noise intensity (units of squared concentration per time).
+The variance $v(t)=\mathbb E[(\delta c)^2]$ evolves via
+$\dot v = -2\lambda v + D_c$ (since $(\sqrt{D_c}\,\dd W)^2 = D_c\,\dd t$
+at order $\dd t$), so at stationarity
 \begin{equation}\label{eq:l09-var}
- v^*=\frac{D_c}{2\lambda}.
+ \boxed{v^* = \frac{D_c}{2\lambda}}.
 \end{equation}
-At matched noise intensity the stronger drift reduces variance.
-Feedback may also change noise generation, especially at low copy
-number or with slow switching. The deterministic slope alone cannot
-predict every observed histogram.
+\textit{Significance:} At matched noise intensity $D_c$, a stronger
+restoring rate $\lambda$ suppresses variance and narrows the abundance
+distribution. (In real cells with discrete low copy numbers or slow
+promoter switching, feedback can also alter $D_c$ itself, so variance
+suppression is not guaranteed from the deterministic slope alone.)
 
-Rosenfeld, Elowitz and Alon (2002) measured induction time courses:
-the autoregulated circuit responds faster, with overshoot visible
-in the experiment. The scalar instantaneous model predicts monotonic
-approach, since the drift changes sign only at $c^*$. A delay between
-the transcription decision and completed RNA/protein production can
-account for overcorrection. Switching an air conditioner off only after
-a room has become too cold illustrates using outdated information;
-real thermal and biochemical dynamics have their own continuous
-response times and noise. A minimal delayed model is
+\begin{remark}
+\textbf{Misconception — what a population snapshot can and cannot prove.}
+A static histogram measures cell-to-cell variation at a single instant,
+not the trajectory of one cell over time. Interpreting its width as
+evidence for dynamic restoring strength assumes cells are approximately
+identical (a weak ergodicity-like assumption for the steady-state
+mechanism). In principle, disabling feedback could also increase
+cell-to-cell \emph{heterogeneity in the setpoint $c^*$} rather than
+widening fluctuations around a single shared $c^*$. Measuring dynamic
+relaxation directly requires tracking induction over time.
+\end{remark}
+
+\subsubsection*{Induction Time Courses and Delay-Induced Overshoot}
+Rosenfeld, Elowitz, and Alon (2002) measured the kinetic response to
+induction directly. As predicted, the autoregulated circuit climbed to
+steady state significantly faster than the unregulated control—but the
+measured traces also showed a slight \emph{overshoot} above $c^*$.
+
+Why can the scalar ODE \eqref{eq:l09-ode} never overshoot? Because
+$F(c)$ depends only on the instantaneous concentration $c(t)$ and changes
+sign once, at $c^*$. Real transcription, translation, and protein folding
+take finite time $\Delta$: the synthesis decision reflects the repressor
+concentration at the \emph{earlier} time $t-\Delta$. A minimal delayed
+model is
 \begin{equation}\label{eq:l09-delay}
- \dot c(t)=f(c(t-\Delta))-\gamma c(t),
+ \dot c(t) = f\!\left(c(t-\Delta)\right) - \gamma c(t).
 \end{equation}
-where $\Delta$ represents production latency. Finite transcription,
-translation and folding times can generate such memory. Even rapid
-operator binding does not remove this delay. Oscillation analysis is
-deferred to the later course material.
-\textbf{Self-check.} A population snapshot cannot establish a relaxation
-time; follow individual trajectories or a controlled induction to
-measure the dynamical response.
+An everyday analogy is a manual air conditioner controlled with a slow
+thermostat: you leave it on until the room is already too cold, then turn
+it off until it is too warm, oscillating around your desired temperature.
+\emph{What the analogy illuminates:} acting on outdated information
+produces overcorrection and overshoot. \emph{Where it breaks down:} a
+manual on/off switch is discontinuous (bang--bang control), whereas
+repression is continuous, graded, and noisy. Quantitative oscillation
+analysis of delayed negative feedback appears later in the course.
+
+\textbf{Self-check.} Why does rapid operator binding \eqref{eq:l09-tss}
+not eliminate the delay $\Delta$ in \eqref{eq:l09-delay}? Binding only
+sets the rate of \emph{initiating} transcription; RNA elongation,
+translation, and protein folding still occur afterward.
 
 \section{Jukes--Cantor substitution dynamics}\label{sec:l09-jc}
-Suppose two homologous aligned DNA sequences differ at 100 of 1000
-positions. A site may have changed twice and returned to its original
-base, so a visible mismatch counts less information than its
-substitution history. We need a probabilistic link from observed
-mismatches to expected substitutions. The JC69 model uses four states
-$A,C,G,T$, independent sites, constant total substitution rate $\mu$
-out of each base, and equal probability of each of the three possible
-destinations. Here $\mu$ is a rate along a lineage, in inverse time;
-a raw mutation probability per reproduction requires additional
-population-genetic assumptions to interpret as a substitution rate.
+\subsubsection*{Biological Motivation and Model Assumptions}
+The exact same two-state gain--loss differential equation appears in
+molecular evolution. Suppose two aligned homologous DNA sequences differ
+at $100$ of $1000$ sites. That observed mismatch count is a \emph{lower
+bound} on the true number of evolutionary substitutions, because a site
+can mutate away and later mutate back (or mutate twice along two
+diverging lineages to the same base).
 
-\begin{definition}{JC69 generator}{l09-jc}
-Using row probability vectors in the order $A,C,G,T$,
+The Jukes--Cantor model (JC69) is the simplest neutral Markov model for
+nucleotide substitutions among the four states $\{A,C,G,T\}$. It assumes:
+\begin{itemize}
+\item Independent, identically evolving sites.
+\item Equal equilibrium base frequencies: $\pi_A=\pi_C=\pi_G=\pi_T=1/4$.
+\item Equal substitution rate from any base to each of the other three
+      bases: total exit rate $\mu$ (units: time$^{-1}$ along a lineage),
+      so each specific transition $i\to j$ ($j\neq i$) has rate $\mu/3$.
+\end{itemize}
+Real genomes violate these assumptions—for instance, bacterial genomes
+often exhibit strong GC vs.\ AT bias, and transitions ($A\leftrightarrow G$,
+$C\leftrightarrow T$) occur at different rates than transversions.
+Note also a unit check on typical rates: $0.1$ substitutions per million
+years equals $10^{-7}\,\mathrm{yr}^{-1}$ (whereas $10^{-8}\,\mathrm{yr}^{-1}$
+corresponds to $0.01$ per million years; the lecture briefly mixed these
+two powers of ten).
+
+\begin{definition}{JC69 rate matrix (generator)}{l09-jc}
+Using row probability vectors ordered $(A,C,G,T)$, the continuous-time
+Markov generator is
 \begin{equation}\label{eq:l09-generator}
- Q=\frac{\mu}{3}\begin{pmatrix}
- -3&1&1&1\\1&-3&1&1\\1&1&-3&1\\1&1&1&-3
+ Q = \frac{\mu}{3}\begin{pmatrix}
+ -3 &  1 &  1 &  1 \\
+  1 & -3 &  1 &  1 \\
+  1 &  1 & -3 &  1 \\
+  1 &  1 &  1 & -3
  \end{pmatrix}.
 \end{equation}
-Every row sums to zero; the uniform distribution is stationary.
-The exponential waiting time for any substitution has mean $1/\mu$.
+Every row sums to zero (probability conservation), the uniform vector
+$(1/4,1/4,1/4,1/4)$ is stationary ($\bm\pi Q = \bm 0$), and the waiting
+time until the next substitution out of any base is exponential with
+mean $1/\mu$.
 \end{definition}
-Fix the initial nucleotide $i$ and let $p(t)=\Pr(X_t=i\mid X_0=i)$.
-In a short interval, a site that is already $i$ remains so with
-probability $1-\mu\Delta t+o(\Delta t)$. From any of the other
-three states the probability of arriving specifically at $i$ is
-$(\mu/3)\Delta t+o(\Delta t)$. Hence
+
+\subsubsection*{Derivation of Retention and Mismatch Probabilities}
+Fix an ancestral nucleotide $i$ at $t=0$ and define
+$p(t) = \Pr(X_t = i \mid X_0 = i)$. Over a short interval $\Delta t$,
+there are two mutually exclusive ways to end at state $i$ at time
+$t+\Delta t$:
+\begin{itemize}
+\item The site is already $i$ (probability $p(t)$) and suffers no
+      substitution (probability $1 - \mu\Delta t + o(\Delta t)$).
+\item The site is in some other base $j\neq i$ (probability $P_j(t)$) and
+      mutates specifically to $i$ (probability $(\mu/3)\Delta t + o(\Delta t)$).
+\end{itemize}
+Summing over all three non-$i$ bases gives
 \begin{align}
- p(t+\Delta t)&=p(t)(1-\mu\Delta t)+(1-p(t))\frac{\mu}{3}\Delta t
- +o(\Delta t),\label{eq:l09-jc-step}\\
- \dot p&=-\mu p+\frac{\mu}{3}(1-p)
- =-\frac{4\mu}{3}(p-1/4).\label{eq:l09-jc-ode}
+ p(t+\Delta t) &= p(t)(1-\mu\Delta t)
+                + \sum_{j\neq i} P_j(t)\frac{\mu}{3}\Delta t + o(\Delta t)
+                \notag\\
+               &= p(t)(1-\mu\Delta t)
+                + [1-p(t)]\frac{\mu}{3}\Delta t + o(\Delta t),
+ \label{eq:l09-jc-step}
 \end{align}
-The factor $1-p$ already sums the three other states. Multiplying
-their incoming rate by three again would count them twice.
-As $p(0)=1$, integration and symmetry give
-\begin{equation}\label{eq:l09-jc-prob}
- p(t)=\frac14+\frac34\ee^{-4\mu t/3},\qquad
- P_{\mathrm{diff}}(t)=\frac34(1-\ee^{-4\mu t/3}).
+Subtracting $p(t)$, dividing by $\Delta t$, and letting $\Delta t\to 0$:
+\begin{equation}\label{eq:l09-jc-ode}
+ \dot p = -\mu p + \frac{\mu}{3}(1-p)
+        = \frac{\mu}{3} - \frac{4\mu}{3}p
+        = -\frac{4\mu}{3}\left(p - \frac{1}{4}\right).
 \end{equation}
-Each particular alternative has probability $P_{\mathrm{diff}}/3$,
-so the four probabilities sum to one. For small $t$,
-$P_{\mathrm{diff}}\simeq\mu t$; for long $t$, all four states have
-probability $1/4$. The match probability includes returns to the
-ancestral base. The probability of zero substitutions is instead
-$\ee^{-\mu t}$. Mismatch saturation reflects loss of historical
-information, while substitutions continue.
+
+\begin{remark}
+\textbf{Pitfall — why is the influx $\frac{\mu}{3}(1-p)$ and not
+$3\cdot\frac{\mu}{3}(1-p)$?}
+Many students (and, as noted in class, even lecturers at first glance)
+feel tempted to multiply $\mu/3$ by $3$ because there are three other
+bases. Do not do it! As \eqref{eq:l09-jc-step} shows explicitly, the
+factor $\sum_{j\neq i} P_j(t) = 1-p(t)$ \emph{already} sums the
+probabilities of occupying the three non-$i$ states. From each one of
+them, the rate of hitting the specific target base $i$ is $\mu/3$.
+Multiplying by $3$ again would triple-count the influx and drive the
+stationary probability to $1/2$ instead of $1/4$.
+\end{remark}
+
+Integrating \eqref{eq:l09-jc-ode} with initial condition $p(0)=1$ gives
+\begin{equation}\label{eq:l09-jc-prob}
+ \boxed{p(t) = \frac{1}{4} + \frac{3}{4}\ee^{-4\mu t/3}},
+ \qquad
+ \boxed{P_{\mathrm{diff}}(t) = 1 - p(t) = \frac{3}{4}\left(1 - \ee^{-4\mu t/3}\right)}.
+\end{equation}
+\textit{Significance:} By symmetry, each of the three alternative bases
+has probability $P_{\mathrm{diff}}(t)/3$, so all four probabilities sum
+to $1$. Check the limiting cases:
+\begin{itemize}
+\item Short time ($\mu t \ll 1$): $P_{\mathrm{diff}}(t) \simeq \mu t$
+      (rare single mutations; back-mutations negligible).
+\item Long time ($\mu t \to \infty$): $p(t) \to 1/4$ and
+      $P_{\mathrm{diff}}(t) \to 3/4$ (sequence memory is completely
+      erased; even random white-noise bases match one quarter of the time).
+\end{itemize}
+Notice a subtle distinction: the probability of experiencing \emph{zero}
+substitutions is $\ee^{-\mu t}$, which is strictly smaller than $p(t)$
+because $p(t)$ includes multiple-hit histories that return to base $i$.
+Also note that $P_{\mathrm{diff}}$ is a mismatch probability, not an
+entropy (a question raised in class).
+
+\subsubsection*{Two-Branch Phylogeny and Distance Estimation}
+In real comparative genomics, we rarely possess an ancestral sequence.
+Instead, we align two contemporary sequences (for example, human and
+chimpanzee) that diverged from a common ancestor. (Humans did not evolve
+from chimpanzees; both lineages evolved separately from their shared
+ancestor, roughly 5--7 million years ago—the lecture mentioned $\sim 4$
+million years casually.)
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
-\node[circle,draw] (anc) at (0,1.5) {ancestor};
-\node[draw] (a) at (-2.3,-.3) {sequence 1};
-\node[draw] (b) at (2.3,-.3) {sequence 2};
-\draw[->] (anc)--node[above left] {$d_1=\mu_1t_1$}(a);
-\draw[->] (anc)--node[above right] {$d_2=\mu_2t_2$}(b);
-\draw[<->,dashed,primary] (a.south) -- ++(0,-.55) -- node[below] {$d=d_1+d_2$} ++(4.6,0) -- (b.south);
+\node[circle,draw,inner sep=3pt] (anc) at (0,1.45) {ancestor};
+\node[draw,rounded corners=2pt] (a) at (-2.4,-.25) {sequence 1};
+\node[draw,rounded corners=2pt] (b) at (2.4,-.25) {sequence 2};
+\draw[->] (anc)--node[above left] {$d_1=\mu_1 t_1$}(a);
+\draw[->] (anc)--node[above right] {$d_2=\mu_2 t_2$}(b);
+\draw[<->,dashed,primary] (a.south) -- ++(0,-.52)
+  -- node[below] {$d = d_1 + d_2$} ++(4.8,0) -- (b.south);
 \end{tikzpicture}
-\caption{Both sampled lineages accumulate substitutions after divergence.
-The pairwise path follows both branches.}
+\caption{Divergence of two sampled lineages from a common ancestor.
+Under JC69, the pairwise substitution distance $d=d_1+d_2$ sums both
+branches; the two rates $\mu_1,\mu_2$ need not be identical.}
 \label{fig:l09-branches}
 \end{figure}
-For JC69 let $d_i=\mu_i t_i$ be the expected substitutions per
-site on branch $i$. In units of branch length the transition matrix
-has the form $P(d)=J/4+\ee^{-4d/3}(I-J/4)$, with $J$ the
-$4\times4$ all-ones matrix and $I$ the identity. The two matrices
-$J/4$ and $I-J/4$ are complementary projectors. Their product
-vanishes, so $P(d_1)P(d_2)=P(d_1+d_2)$. Conditional on the ancestral
-base, independent descendant states match with probability
-$\sum_j P_{ij}(d_1)P_{ij}(d_2)$, the diagonal entry of
-$P(d_1)P(d_2)$ because the matrices are symmetric. Thus
-\eqref{eq:l09-jc-prob} applies to the total distance $d=d_1+d_2$.
-For contemporaneous tips with equal clock rate $\mu$ and divergence
-time $t$, $d=2\mu t$. Modern chimpanzees and humans share an ancestral
-lineage; comparison includes change in both branches.
+
+Let $d_k = \mu_k t_k$ be the expected substitutions per site along branch
+$k\in\{1,2\}$. Writing $J$ for the $4\times 4$ matrix of all ones and
+$I$ for the identity, the JC69 transition matrix in units of branch length
+is
+\begin{equation}\label{eq:l09-projector}
+ P(d) = \frac{J}{4} + \ee^{-4d/3}\left(I - \frac{J}{4}\right).
+\end{equation}
+Because $J^2 = 4J$, the matrices $J/4$ and $I-J/4$ are orthogonal
+idempotent projectors: $(J/4)^2=J/4$, $(I-J/4)^2=I-J/4$, and
+$(J/4)(I-J/4)=0$. Therefore $P(d_1)P(d_2) = P(d_1+d_2)$ \emph{exactly}
+(not just by neglecting parallel double hits at leading order!).
+Conditional on the ancestral base $i$, the probability that the two
+independent descendants still match is
+$\sum_j P_{ij}(d_1)P_{ij}(d_2) = [P(d_1)P(d_2)]_{ii} = [P(d_1+d_2)]_{ii}$
+(using symmetry $P_{ij}=P_{ji}$). Hence \eqref{eq:l09-jc-prob} holds
+verbatim with $\mu t$ replaced by the total branch distance $d = d_1+d_2$.
+For contemporaneous tips sharing an equal rate $\mu$ since divergence
+time $t$, $d = 2\mu t$.
 
 \begin{theorem}{Jukes--Cantor distance correction}{l09-distance}
-After aligning homologous sites, estimate
-$\widehat p_{\mathrm{diff}}=M/L$, where $M$ is the number of mismatches
-among $L$ comparable positions. Invert
-$1-4P_{\mathrm{diff}}/3=\ee^{-4d/3}$ to obtain
+After aligning homologous positions, let $\widehat p_{\mathrm{diff}} = M/L$
+be the observed fraction of mismatches ($M$ differences among $L$ sites).
+Inverting $1 - \frac{4}{3}P_{\mathrm{diff}} = \ee^{-4d/3}$ gives
 \begin{equation}\label{eq:l09-distance}
- \boxed{\widehat d=-\frac34\ln\left(1-\frac43\widehat p_{\mathrm{diff}}\right)},
- \qquad 0\le\widehat p_{\mathrm{diff}}<3/4 .
+ \boxed{\widehat d = -\frac{3}{4}\ln\!\left(1 - \frac{4}{3}\widehat p_{\mathrm{diff}}\right)},
+ \qquad 0 \le \widehat p_{\mathrm{diff}} < \frac{3}{4}.
 \end{equation}
 \end{theorem}
-\textit{Significance.} This estimates substitutions per aligned site
-along the entire evolutionary path, correcting for hidden multiple changes.
-Expansion of $-\ln(1-z)=z+z^2/2+O(z^3)$ gives
-$\widehat d=\widehat p_{\mathrm{diff}}+(2/3)\widehat p_{\mathrm{diff}}^2+
-O(\widehat p_{\mathrm{diff}}^3)$. At saturation the inverse diverges.
-A finite sample can yield $\widehat p_{\mathrm{diff}}\ge3/4$, in which
-case JC69 yields no finite distance estimate.
+\textit{Significance:} The logarithmic correction accounts for hidden
+multiple and back-substitutions along the evolutionary path and signals
+its own breakdown via divergence as mismatch saturation approaches $3/4$.
 
-\begin{example}{Distance and statistical precision}{l09-jc-example}
-For $L=1000$, $M=100$, the mismatch fraction is $0.1$. Compute
-$\widehat d=-0.75\ln(1-0.4/3)=0.10733$ substitutions per site
-(about $7.3\%$ above the raw fraction; the numerical wording in the
-lecture was inconsistent). Under independent sites with a common
-mismatch probability, $M$ is binomial. The approximate standard error
-of $\widehat p_{\mathrm{diff}}$ is $\sqrt{0.1(0.9)/1000}=0.00949$.
-The derivative of the distance function is
-$1/(1-4\widehat p_{\mathrm{diff}}/3)$, so first-order propagation yields
-\begin{equation}\label{eq:l09-jc-se}
- \operatorname{SE}(\widehat d)\simeq
- \frac{\sqrt{\widehat p_{\mathrm{diff}}(1-\widehat p_{\mathrm{diff}})/L}}
- {1-4\widehat p_{\mathrm{diff}}/3}\simeq0.01095 .
-\end{equation}
-\end{example}
-The uncertainty grows rapidly near saturation. An alignment supplies
-only the product of rate and time; independent calibration is required
-to recover calendar time. GC-content differences, favored substitutions,
-selection, correlated sites and alignment errors limit the model.
-More detailed substitution models relax these assumptions.
-An independent mutation-rate experiment such as Luria--Delbr\"uck
-can inform a clock only when the relation between the measured mutation
-rate and lineage substitutions is established.
+Expanding $-\ln(1-z) = z + z^2/2 + O(z^3)$ for small mismatch fractions
+yields $\widehat d = \widehat p_{\mathrm{diff}} + \frac{2}{3}
+\widehat p_{\mathrm{diff}}^2 + O(\widehat p_{\mathrm{diff}}^3)$. At
+leading order the raw mismatch fraction equals the distance, while the
+quadratic term corrects upward for hidden multiple hits. If a finite
+sample yields $\widehat p_{\mathrm{diff}} \ge 3/4$, JC69 produces no
+finite estimate (the sequences are effectively saturated).
 
-\section{Positive feedback and resource limitation}\label{sec:l09-positive}
-Under ideal conditions an \textit{E. coli} cell can divide every
-20 minutes. If every descendant grows at the same rate $g=\ln 2/T_d$
-without limitation, the population $B$ obeys
-\begin{equation}\label{eq:l09-growth}
- \dot B=gB,\qquad B(t)=B(0)\ee^{gt}=B(0)2^{t/T_d}.
-\end{equation}
-Starting from one cell, four days contain $4\cdot24\cdot60/20=288$
-doubling intervals, so $B=2^{288}\simeq 5.0\times10^{86}$.
-The absurd size illustrates the importance of finite nutrients,
-space, and waste. The exponential model applies temporarily when
-resource and growth conditions are effectively constant.
-
-\section{The chemostat and Monod growth}\label{sec:l09-chemo}
-A chemostat continuously supplies sterile nutrient medium while
-removing culture. A stirred vessel of fixed volume $V$ receives
-medium containing nutrient concentration $c_{\mathrm{in}}$ at volumetric
-flow $Q$ and loses the same volume per time. Let $c$ be residual
-nutrient concentration and $\rho$ bacterial number concentration.
-Both outgoing concentrations equal those inside the well-mixed vessel.
-Assume one limiting nutrient (Liebig's minimum principle), abundant
-other requirements, negligible independent death, no wall adhesion,
-and constant biomass yield. For example, carbon can limit when all
-other resources are plentiful; the identity of the limiting nutrient
-can change when conditions change. Waste and other growth constraints
-are omitted in this simple model.
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\draw[thick] (-1.7,1.3)--(-1.7,-1.1)--(1.7,-1.1)--(1.7,1.3);
-\fill[primary!11] (-1.67,-1.07) rectangle (1.67,.75);
-\draw[primary!70] (-1.67,.75)--(1.67,.75);
-\draw[->,thick] (-4,1.05)--(-.9,1.05)--(-.9,.78);
-\node[above] at (-2.8,1.05) {$Q,\ c_{\mathrm{in}}$};
-\draw[->,thick] (1.7,.4)--(4,.4) node[right] {$Q$};
-\node[below] at (2.8,.4) {$c,\rho$};
-\node at (0,.35) {$V,\ c,\rho$};
-\draw[thick] (0,1.6)--(0,-.72);
-\draw[thick] (-.55,-.72)--(.55,-.72);
-\node at (0,-1.48) {stirred culture};
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Left panel: P_diff(d)
+\begin{scope}[xshift=0cm]
+\draw[->] (0,0)--(4.3,0) node[right,font=\small] {$d$};
+\draw[->] (0,0)--(0,3.1) node[above,font=\small] {$P_{\mathrm{diff}}(d)$};
+\draw[dashed,gray] (0,2.25)--(4.1,2.25);
+\node[left,font=\footnotesize] at (0,2.25) {$3/4$};
+\draw[dotted,accent,thick] (0,0)--(1.0,3.0) node[right,font=\footnotesize] {linear $d$};
+\draw[primary,thick,domain=0:4.0,samples=100] plot (\x,{2.25*(1-exp(-4*\x/3))});
+\foreach \tx in {1,2,3,4} \draw (\tx,0.06)--(\tx,-0.06) node[below,font=\footnotesize] {$\tx$};
+\node[primary,anchor=north west,font=\footnotesize] at (1.55,1.88) {$\frac{3}{4}(1-\ee^{-4d/3})$};
+\node[font=\footnotesize\bfseries] at (2.1,-0.72) {(a) Mismatch saturation};
+\end{scope}
+% Right panel: d_hat(p_diff)
+\begin{scope}[xshift=6.3cm]
+\draw[->] (0,0)--(3.8,0) node[right,font=\small] {$\widehat p_{\mathrm{diff}}$};
+\draw[->] (0,0)--(0,3.1) node[above,font=\small] {$\widehat d$};
+% scale: x = 4*p_diff (so p=0.75 -> x=3.0), y = 1.0*d
+\draw[dashed,accent] (3.0,0)--(3.0,2.95);
+\node[below,font=\footnotesize] at (3.0,0) {$0.75$};
+\node[below,font=\footnotesize] at (1.0,0) {$0.25$};
+\node[below,font=\footnotesize] at (2.0,0) {$0.50$};
+\foreach \ty in {1,2} \draw (0.06,\ty)--(-0.06,\ty) node[left,font=\footnotesize] {$\ty$};
+\draw[dotted,gray,thick] (0,0)--(3.0,0.75) node[right,font=\footnotesize] {raw $\widehat p_{\mathrm{diff}}$};
+\draw[primary,thick,domain=0:0.735,samples=120] plot ({4*\x},{-0.75*ln(1-4*\x/3)});
+\fill[exacol] (0.4,0.1073) circle (1.5pt);
+\draw[<-,exacol,thin] (0.43,0.16)--(1.15,0.9) node[above,font=\footnotesize] {$(0.1,\,0.107)$};
+\node[font=\footnotesize\bfseries] at (1.9,-0.72) {(b) Inverse correction};
+\end{scope}
 \end{tikzpicture}
-\caption{Chemostat. Inflow carries nutrient and outflow carries both
-nutrient and cells. Mixing approximates uniform chamber concentrations.}
+\caption{Calculated Jukes--Cantor curves. (a) Mismatch probability
+$P_{\mathrm{diff}}(d)$ starts with slope $1$ (linear approximation) and
+saturates at $3/4$ as multiple hits erase sequence memory. (b) The
+estimator $\widehat d(\widehat p_{\mathrm{diff}})$ lies above the raw
+fraction and diverges at the saturation asymptote
+$\widehat p_{\mathrm{diff}}=3/4$; the dot marks Example~\ref{ex:l09-jc-example}.}
+\label{fig:l09-jc-curve}
+\end{figure}
+
+\begin{example}{Distance and statistical precision}{l09-jc-example}
+Suppose an alignment of length $L=1000$ contains $M=100$ mismatches, so
+$\widehat p_{\mathrm{diff}}=0.1$. Equation \eqref{eq:l09-distance} gives
+\[
+ \widehat d = -\frac{3}{4}\ln\!\left(1 - \frac{0.4}{3}\right)
+            = 0.10733\ \text{substitutions per site},
+\]
+about $7.3\%$ larger than the raw mismatch fraction (note: the value
+$0.1107$ stated verbally in class was a slight arithmetic slip; the
+leading quadratic correction $0.1+\frac{2}{3}(0.1)^2=0.10667$ agrees
+closely). Assuming independent sites with common mismatch probability,
+$M$ is binomial and $\operatorname{SE}(\widehat p_{\mathrm{diff}})
+\simeq \sqrt{0.1(0.9)/1000} = 0.00949$. Since
+$\dd\widehat d/\dd\widehat p_{\mathrm{diff}} =
+(1-\frac{4}{3}\widehat p_{\mathrm{diff}})^{-1}$, first-order error
+propagation yields
+\begin{equation}\label{eq:l09-jc-se}
+ \operatorname{SE}(\widehat d) \simeq
+ \frac{\sqrt{\widehat p_{\mathrm{diff}}(1-\widehat p_{\mathrm{diff}})/L}}
+      {1-\frac{4}{3}\widehat p_{\mathrm{diff}}}
+ \simeq 0.01095.
+\end{equation}
+Notice how the denominator amplifies uncertainty sharply as
+$\widehat p_{\mathrm{diff}} \to 3/4$.
+\end{example}
+
+\textbf{What JC69 leaves out.} Because $d=\mu t$ depends only on the
+\emph{product} of rate and time, an alignment cannot determine calendar
+time without an independent molecular-clock calibration. (A Luria--Delbr\"uck
+experiment measures a raw mutation rate per cell division, which equals
+the lineage substitution rate only under additional population-genetic
+assumptions relating mutation supply and fixation probability.)
+Furthermore, JC69 omits unequal base frequencies, transition/transversion
+biases (addressed by Kimura's K80 and GTR models), selection, site-rate
+variation, and alignment errors.
+
+\section{Positive feedback and resource limitation}\label{sec:l09-positive}
+In contrast to negative feedback—which restores deviations toward a
+setpoint—\emph{positive feedback} amplifies them: the more of a
+quantity is present, the faster more is produced. For bacteria dividing
+with doubling time $T_d$ in an unlimited environment, the per-capita
+growth rate is $g = \ln 2/T_d$, giving
+\begin{equation}\label{eq:l09-growth}
+ \dot B = g B,\qquad B(t) = B(0)\ee^{gt} = B(0)2^{t/T_d}.
+\end{equation}
+Under ideal conditions, \textit{E. coli} divides roughly every
+$20\,\mathrm{min}$. Starting from a single cell, four days contain
+$4\times 24\times 60/20 = 288$ doublings, producing
+$B = 2^{288} \simeq 5.0\times 10^{86}$ cells—about five million times
+more bacteria than the $\sim 10^{80}$ electrons in the observable
+universe! This absurd number demonstrates that limiting resources,
+space, and waste are not minor corrections: exponential growth is only a
+transient regime while resources remain abundant.
+
+\section{The chemostat and Monod growth}\label{sec:l09-chemo}
+\subsubsection*{Experimental Setup}
+Invented by Novick and Szilard (1950), the \emph{chemostat} maintains a
+microbial population at a steady, controlled state by balancing nutrient
+supply against continuous washout (Figure~\ref{fig:l09-chemo}). A
+well-mixed vessel of fixed volume $V$ receives sterile medium containing
+nutrient concentration $c_{\mathrm{in}}$ at volumetric flow rate $Q$
+(volume/time), while culture leaves at the same rate $Q$ (so volume stays
+constant). Let $c(t)$ be the residual nutrient concentration and $\rho(t)$
+the bacterial number concentration inside the vessel. Because the culture
+is stirred, the outflow carries $c$ and $\rho$ at the chamber
+concentrations.
+
+Define the \emph{dilution rate} $D = Q/V$ (units: time$^{-1}$) and the
+characteristic \emph{residence time} $T = 1/D = V/Q$ (units: time).
+Bacteria do not die rapidly in good medium, so washout provides an
+effective, externally tunable mortality rate.
+
+\begin{remark}
+\textbf{Pitfall — residence time $T=V/Q$ is not a hard exit deadline.}
+If the vessel were a pipe with no mixing (plug flow), every fluid element
+would exit at exactly $t=V/Q$. In a \emph{well-mixed} chemostat, an
+inert tracer decays exponentially as $\ee^{-Dt} = \ee^{-t/T}$; thus $T$
+is the mean residence time (decay to $1/\ee$ of the initial fraction),
+not the time when all original liquid has departed.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+% Left: stirred vessel schematic
+\begin{scope}[xshift=0cm]
+\draw[thick] (-1.6,1.25)--(-1.6,-1.05)--(1.6,-1.05)--(1.6,1.25);
+\fill[primary!10] (-1.57,-1.02) rectangle (1.57,.75);
+\draw[primary!70] (-1.57,.75)--(1.57,.75);
+\draw[->,thick] (-3.3,1.0)--(-.85,1.0)--(-.85,.77);
+\node[above,font=\small] at (-2.35,1.0) {$Q,\ c_{\mathrm{in}}$};
+\draw[->,thick] (1.6,.35)--(3.2,.35) node[right,font=\small] {$Q$};
+\node[below,font=\small] at (2.4,.35) {$c,\ \rho$};
+\node[font=\small] at (-0.82,-0.12) {$V,\ c,\ \rho$};
+\draw[thick] (0,1.55)--(0,-.68);
+\draw[thick] (-.52,-.68)--(.52,-.68);
+\node[font=\footnotesize\bfseries] at (0,-1.55) {(a) Well-mixed vessel};
+\end{scope}
+% Right: reaction/flow network schematic
+\begin{scope}[xshift=6.8cm,yshift=0.35cm]
+\node[font=\small] (src) at (-2.4,0.8) {$\varnothing$};
+\node[draw,circle,inner sep=3pt,primary,font=\small] (nut) at (-0.8,0.8) {$c$};
+\node[font=\small] (nsink) at (0.8,0.8) {$\varnothing$};
+\node[draw,circle,inner sep=3pt,exacol,font=\small] (bac) at (-0.8,-0.55) {$\rho$};
+\node[font=\small] (bsink) at (0.8,-0.55) {$\varnothing$};
+\draw[->,thick] (src)--node[above,font=\footnotesize] {$Dc_{\mathrm{in}}$}(nut);
+\draw[->,thick] (nut)--node[above,font=\footnotesize] {$Dc$}(nsink);
+\draw[->,thick] (nut)--node[left,font=\footnotesize] {$\nu\rho g(c)$}(bac);
+\draw[->,thick] (bac)--node[above,font=\footnotesize] {$D\rho$}(bsink);
+\draw[->,thick,exacol] (bac) to[out=215,in=325,looseness=5] node[below,font=\footnotesize] {$\rho g(c)$} (bac);
+\node[font=\footnotesize\bfseries] at (-0.8,-1.90) {(b) Flux network};
+\end{scope}
+\end{tikzpicture}
+\caption{Chemostat schematic. (a) Physical vessel of fixed volume $V$:
+fresh medium flows in at rate $Q$ with nutrient $c_{\mathrm{in}}$; mixed
+culture exits at rate $Q$ carrying $c$ and $\rho$. (b) Corresponding
+flux network showing inflow, washout of both species, and autocatalytic
+conversion of $\nu$ nutrient units into one new cell at per-capita rate $g(c)$.}
 \label{fig:l09-chemo}
 \end{figure}
-Define $D=Q/V$ (inverse time) and $T=1/D=V/Q$ (residence time).
-With simultaneous inflow, the fraction of a nonreacting tracer
-remaining falls as $\ee^{-Dt}$; $T$ is an exponential residence
-scale, not the time at which all original liquid has departed.
+
+\subsubsection*{Liebig's Law of the Minimum and the Monod Growth Law}
+A growing cell needs carbon, nitrogen, phosphorus, oxygen, iron, and
+trace elements. By \emph{Liebig's law of the minimum}, when all other
+essential elements are supplied in excess, growth is governed by the
+single scarcest (\emph{limiting}) nutrient. For example, carbon limits
+many lab media, nitrogen often limits soil bacteria, and iron limits
+many gut bacteria—explaining why oral iron supplements can sharply
+perturb the gut microbiome by releasing its growth bottleneck.
+
+We also neglect toxic waste accumulation, cell adhesion to chamber walls,
+and intrinsic death, and assume a constant biomass yield.
 
 \begin{definition}{Monod growth law}{l09-monod}
-The per-capita growth rate is
+The empirical per-capita bacterial growth rate as a function of the
+limiting nutrient concentration $c$ is
 \begin{equation}\label{eq:l09-monod}
- g(c)=g_{\max}\frac{c}{K+c},
+ g(c) = g_{\max}\frac{c}{K+c},
 \end{equation}
-where $g_{\max}$ has units inverse time and $K$ is the nutrient
-concentration at half maximum.
+where $g_{\max}$ (units: time$^{-1}$) is the maximal growth rate and
+$K$ (units: concentration) is the half-saturation constant where
+$g(K) = g_{\max}/2$.
 \end{definition}
-For $c\ll K$, $g\simeq g_{\max}c/K$: doubling scarce food almost
-doubles the growth rate. For $c\gg K$, $g\simeq g_{\max}$:
-uptake and processing capacity are finite. These limits motivate the
-empirical law; Monod growth concerns population growth, even though
-the mathematical saturation resembles a binding curve.
-\begin{example}{Resource-rich versus resource-poor growth}{l09-monod-eg}
-If $g_{\max}=0.8\,\mathrm{h}^{-1}$, then at $c=K$,
-$g=0.4\,\mathrm{h}^{-1}$, and at $c=9K$, $g=0.72\,\mathrm{h}^{-1}$.
-The nutrient has increased ninefold but the growth rate less than
-twofold. If dilution is $D=0.5\,\mathrm{h}^{-1}$, the first
-environment causes net cell loss, while the second initially supports
-growth. As bacteria consume food, $c$ changes.
+
+Check the physical limits of \eqref{eq:l09-monod}:
+\begin{itemize}
+\item Starved regime ($c\ll K$): $g(c) \simeq (g_{\max}/K)c$. Doubling
+      scarce nutrient doubles the uptake and growth rate. Notice that
+      this linear low-$c$ scaling motivates exponent $n=1$ rather than
+      a steeper Hill exponent $n>1$.
+\item Saturated regime ($c\gg K$): $g(c) \simeq g_{\max}$. Transport
+      channels and intracellular biosynthetic capacity are finite, so
+      dumping arbitrarily more sugar cannot make cells divide arbitrarily
+      fast (and in reality would eventually kill them via osmotic shock).
+\end{itemize}
+Although \eqref{eq:l09-monod} has the same mathematical form as a
+one-site binding saturation curve $1-H_1$, it is an empirical population
+growth law (Jacques Monod, 1940s; Nobel Prize 1965), not an equilibrium
+binding probability.
+
+\begin{example}{Resource-poor vs.\ resource-rich growth}{l09-monod-eg}
+If $g_{\max}=0.8\,\mathrm{h}^{-1}$, then at $c=K$ we have
+$g=0.4\,\mathrm{h}^{-1}$, while at $c=9K$ we have $g=0.72\,\mathrm{h}^{-1}$.
+A ninefold increase in food less than doubles the growth rate because
+the cell nears saturation. At dilution rate $D=0.5\,\mathrm{h}^{-1}$,
+$c=K$ gives net washout ($g<D$), whereas $c=9K$ initially supports net
+growth ($g>D$)—which in turn consumes nutrient and lowers $c$.
 \end{example}
 
 \section{Coupled balances and nondimensionalization}\label{sec:l09-balance}
-Let $\nu$ be nutrient units consumed per new bacterium (yield $1/\nu$).
-The number of new bacteria per volume and time is $\rho g(c)$.
-This removes $\nu\rho g(c)$ nutrient units per volume and time.
-The inflowing nutrient flux is $Qc_{\mathrm{in}}$, the outflow is $Qc$,
-and the outgoing cell flux is $Q\rho$. Dividing by the constant $V$
-gives
+Let $\nu$ be the number of nutrient units consumed to produce one new
+bacterium (so the yield is $1/\nu$ cells per unit nutrient). Inside the
+vessel of constant volume $V$:
+\begin{itemize}
+\item New bacteria are created at rate $V\rho g(c)$ and washed out at
+      rate $Q\rho$.
+\item Nutrient enters at rate $Qc_{\mathrm{in}}$, leaves at rate $Qc$,
+      and is consumed at rate $\nu V\rho g(c)$.
+\end{itemize}
+Dividing both balances by $V$ and using $D=Q/V$ yields the dimensional
+chemostat ODEs.
+
 \begin{proposition}{Dimensional chemostat equations}{l09-balance}
 \begin{align}
- \boxed{\dot\rho=\rho[g(c)-D]},\label{eq:l09-rho}\\
- \boxed{\dot c=D(c_{\mathrm{in}}-c)-\nu\rho g(c)}.\label{eq:l09-c}
+ \boxed{\dot\rho = \rho\left[g(c) - D\right]},\label{eq:l09-rho}\\
+ \boxed{\dot c   = D(c_{\mathrm{in}}-c) - \nu\rho g(c)}.\label{eq:l09-c}
 \end{align}
 \end{proposition}
-\textit{Significance.} Cell growth transfers nutrient to biomass, while
-the common outflow removes both species. Washout is effective loss
-from the vessel even for surviving cells.
+\textit{Significance:} The two nonlinear ODEs couple growth and resource
+depletion; washout acts as an effective linear death rate $D$ for cells.
 
-The nonlinear function $g(c)$ couples the two balances. Measure
-time in units of $D^{-1}$ and concentrations in nutrient units of $K$.
-With $D,K,\nu>0$, define
+\begin{remark}
+\textbf{Pitfall — why does $\nu$ multiply $\dot c$ and not $\dot\rho$?}
+A student raised this exact question in class. Because $g(c)$ is defined
+as the \emph{per-capita cell division rate} (new cells per existing cell
+per time), $\rho g(c)$ already gives the rate of new bacteria per unit
+volume. Every single new bacterium costs $\nu$ units of nutrient, so the
+nutrient consumption term picks up the conversion factor $\nu$.
+\end{remark}
+
+\subsubsection*{Nondimensionalization}
+Equations \eqref{eq:l09-rho}--\eqref{eq:l09-c} are coupled and nonlinear
+(so matrix diagonalization does not solve them directly) and contain six
+parameters ($V,Q,c_{\mathrm{in}},g_{\max},K,\nu$). Measuring time in
+units of residence time $D^{-1}$ and concentrations in units of $K$
+strips out redundant scales. Define (following the course notes'
+$x,y,\tau$ notation; the lecture dropped tildes on scaled $c,\rho$):
 \begin{equation}\label{eq:l09-scale}
- \tau=Dt,\quad x=c/K,\quad x_{\mathrm{in}}=c_{\mathrm{in}}/K,\quad
- y=\nu\rho/K,\quad \theta=g_{\max}/D.
+ \tau = Dt,\qquad
+ x = \frac{c}{K},\qquad
+ x_{\mathrm{in}} = \frac{c_{\mathrm{in}}}{K},\qquad
+ y = \frac{\nu\rho}{K},\qquad
+ \theta = \frac{g_{\max}}{D}.
 \end{equation}
-The lecture called the scaled concentrations $c,\rho$ after removing
-their tildes. Here $x,y$ follow the printed course notes to keep the
-dimensional quantities explicit. Apply the chain rule:
+Table~\ref{tab:l09-nondim} summarizes the parameter reduction.
+By the chain rule, $\frac{\dd}{\dd\tau} = \frac{1}{D}\frac{\dd}{\dd t}$
+and $g(c)/D = \theta x/(1+x)$, giving:
 \begin{align}
  \frac{\dd x}{\dd\tau}
- &=\frac{1}{KD}\frac{\dd c}{\dd t}
- =\frac{c_{\mathrm{in}}-c}{K}-\frac{\nu\rho}{K}\frac{g(c)}{D},\label{eq:l09-chain}\\
+ &= \frac{1}{KD}\frac{\dd c}{\dd t}
+  = \frac{c_{\mathrm{in}}-c}{K} - \frac{\nu\rho}{K}\frac{g(c)}{D}
+  = x_{\mathrm{in}} - x - y\frac{\theta x}{1+x},\label{eq:l09-chain}\\
  \frac{\dd y}{\dd\tau}
- &=\frac{\nu}{KD}\frac{\dd\rho}{\dd t}
- =y\left[\frac{g(c)}{D}-1\right].\label{eq:l09-chain2}
+ &= \frac{\nu}{KD}\frac{\dd\rho}{\dd t}
+  = y\left[\frac{g(c)}{D} - 1\right]
+  = y\left(\frac{\theta x}{1+x} - 1\right).\label{eq:l09-chain2}
 \end{align}
-Since $g(c)/D=\theta x/(1+x)$,
-\begin{equation}\label{eq:l09-dimensionless}
- \boxed{\frac{\dd x}{\dd\tau}=x_{\mathrm{in}}-x-y\frac{\theta x}{1+x},
- \qquad
- \frac{\dd y}{\dd\tau}=y\left(\frac{\theta x}{1+x}-1\right).}
-\end{equation}
-\textit{Significance.} Only two dimensionless controls remain,
-$x_{\mathrm{in}}$ and $\theta$; $x,y$ are evolving state variables.
-Changing $Q$ changes $D$ and hence $\theta$, while changing feed
-concentration changes $x_{\mathrm{in}}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of dimensionless variables and control parameters in the
+chemostat equations \eqref{eq:l09-chain}--\eqref{eq:l09-chain2}.}
+\label{tab:l09-nondim}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Definition & Physical meaning \\
+\midrule
+$\tau$ & $Dt = Qt/V$ & Time in units of residence time $T=1/D$ \\
+$x(\tau)$ & $c/K$ & Dynamic nutrient concentration (units of $K$) \\
+$y(\tau)$ & $\nu\rho/K$ & Dynamic biomass in nutrient equivalents (units of $K$) \\
+$x_{\mathrm{in}}$ & $c_{\mathrm{in}}/K$ & \emph{Control knob:} dimensionless feed concentration \\
+$\theta$ & $g_{\max}/D$ & \emph{Control knob:} max growth rate vs.\ dilution rate \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{proposition}{Total nutrient-equivalent balance}{l09-total}
-Set $s=x+y$. Adding the two equations cancels the conversion flux:
+Define the total nutrient equivalent $s(\tau) = x(\tau) + y(\tau)$.
+Adding \eqref{eq:l09-chain} and \eqref{eq:l09-chain2} cancels the
+nonlinear conversion term identically:
 \begin{equation}\label{eq:l09-total}
- \boxed{s'=x_{\mathrm{in}}-s,\qquad
- s(\tau)=x_{\mathrm{in}}+[s(0)-x_{\mathrm{in}}]\ee^{-\tau}.}
+ \boxed{\frac{\dd s}{\dd\tau} = x_{\mathrm{in}} - s,
+ \qquad s(\tau) = x_{\mathrm{in}} + \left[s(0)-x_{\mathrm{in}}\right]\ee^{-\tau}.}
 \end{equation}
-Thus all steady state concentrations satisfy $x^*+y^*=x_{\mathrm{in}}$.
+Hence every steady state satisfies $x^* + y^* = x_{\mathrm{in}}$
+(dimensionally, $c^* + \nu\rho^* = c_{\mathrm{in}}$).
 \end{proposition}
-\textit{Significance.} Total nutrient equivalents relax to the feed
-value even though their partition into nutrient and biomass is nonlinear.
-The vessel is open, with input and output; the conversion itself
-conserves this modeled nutrient equivalent.
-In dimensional units, $c+\nu\rho\to c_{\mathrm{in}}$.
-At $y=0$ no bacteria can appear spontaneously; at $x=0$ nutrient
-consumption vanishes and influx is nonnegative.
+\textit{Significance:} Even though the vessel is an open system with
+inflow and outflow, internal growth merely converts nutrient into
+biomass without creating or destroying modeled nutrient equivalents.
+Also check boundaries: on $y=0$, $\dd y/\dd\tau = 0$ (no spontaneous
+generation of cells); on $x=0$, $\dd x/\dd\tau = x_{\mathrm{in}}\ge 0$
+(concentrations remain nonnegative).
 
 \begin{example}{Scaling an experimental vessel}{l09-scale-eg}
-Let $V=1\,\mathrm{L}$, $Q=0.2\,\mathrm{L/h}$,
-$K=1\,\mathrm{mmol/L}$, $c_{\mathrm{in}}=4K$,
-$g_{\max}=0.6\,\mathrm{h}^{-1}$. Then $D=0.2\,\mathrm{h}^{-1}$,
-$T=5\,\mathrm{h}$, $x_{\mathrm{in}}=4$, $\theta=3$. For a state
-$x=1$, $y=2$, growth per cell in scaled units is $3/2$.
-Hence $x'=4-1-2(3/2)=0$, $y'=2(3/2-1)=1$, and $s'=1$.
-The nutrient concentration is momentarily unchanged while biomass
-increases; the total balance independently predicts $4-(1+2)=1$.
+Take $V=1\,\mathrm{L}$, $Q=0.2\,\mathrm{L/h}$, $K=1\,\mathrm{mmol/L}$,
+$c_{\mathrm{in}}=4K$, and $g_{\max}=0.6\,\mathrm{h}^{-1}$. Then
+$D=0.2\,\mathrm{h}^{-1}$, $T=5\,\mathrm{h}$, $x_{\mathrm{in}}=4$, and
+$\theta=3$. At the instantaneous state $(x,y)=(1,2)$, the scaled growth
+rate is $\theta x/(1+x) = 3/2$, giving
+\[
+ x' = 4 - 1 - 2\cdot\frac{3}{2} = 0,\qquad
+ y' = 2\left(\frac{3}{2}-1\right) = 1,\qquad
+ s' = x'+y' = 1.
+\]
+The total balance \eqref{eq:l09-total} independently checks this:
+$s' = x_{\mathrm{in}}-(x+y) = 4-(1+2)=1$. Notice that nutrient is
+momentarily stationary while bacteria are actively growing.
 \end{example}
 
 \section{Preview: nullclines}\label{sec:l09-null}
-The class ended by introducing the method of finding joint steady states.
-In a phase plane with horizontal $x$ and vertical $y$, a nullcline is
-the locus where one time derivative vanishes. From
-\eqref{eq:l09-dimensionless}, the algebraic conditions are
+Because the dimensionless system \eqref{eq:l09-chain}--\eqref{eq:l09-chain2}
+is nonlinear, we analyze it qualitatively in the $(x,y)$ phase plane
+using \emph{nullclines}—the curves along which one derivative vanishes:
 \begin{align}
- y'=0&\quad\Longleftrightarrow\quad y=0\quad\text{or}\quad
- \frac{\theta x}{1+x}=1,\label{eq:l09-null-y}\\
- x'=0&\quad\Longleftrightarrow\quad
- x_{\mathrm{in}}-x=y\frac{\theta x}{1+x}.\label{eq:l09-null-x}
+ y' = 0 &\quad\Longleftrightarrow\quad
+ y = 0 \quad\text{or}\quad x = \frac{1}{\theta - 1}
+ \quad(\text{requires }\theta>1),
+ \label{eq:l09-null-y}\\
+ x' = 0 &\quad\Longleftrightarrow\quad
+ y = \frac{(x_{\mathrm{in}}-x)(1+x)}{\theta x}.
+ \label{eq:l09-null-x}
 \end{align}
-Their intersections satisfy both balances simultaneously. To infer
-flow directions, test the sign of each derivative in each region.
-A constant coefficient matrix cannot directly diagonalize these
-nonlinear equations; a Jacobian can describe local motion near
-a fixed point. The explicit fixed points, existence threshold and
-stability analysis were deferred to the next lecture.
-\textbf{Self-check.} Zero nutrient derivative alone does not mean a
-stationary culture, as the preceding example shows.
+Intersections of a $y'$-nullcline with the $x'$-nullcline give the joint
+steady states $(x^*,y^*)$ where both derivatives vanish simultaneously.
+Testing the sign of $(x',y')$ in each region maps out the phase-plane
+flow arrows, and local linearization via the Jacobian matrix characterizes
+stability around each fixed point. The explicit washout threshold and
+full phase-plane portrait are developed in the next lecture.
+
+\textbf{Self-check.} Does $x'=0$ alone guarantee a steady state? No:
+Example~\ref{ex:l09-scale-eg} had $x'=0$ while $y'=1>0$. Both
+nullcline conditions must hold simultaneously.
 
 \section*{Summary and exam checks}
 \begin{itemize}
-\item Binding occupancy supplies a production law only under a time-scale
-separation. Negative feedback increases the local restoration rate.
-\item The strong-repression square transformation gives the factor of two
-for $n=1$ near the target. Delays can account for overshoot.
-\item JC69 uses total exit rate $\mu$ and specific transition rate $\mu/3$;
-the logarithmic correction is valid below mismatch saturation.
-\item In the chemostat, derive fluxes before scaling, multiply consumption
-by yield cost, and check the total nutrient-equivalent balance.
+\item Concerted binding gives the decreasing Hill curve
+      $H_n(x)=(1+x^n)^{-1}$; for $n>1$ it has an inflection point at
+      $x_{\mathrm{inf}}=((n-1)/(n+1))^{1/n}$ where $|H_n'|$ peaks (the
+      first derivative is always negative; $H_n''$ changes sign).
+\item Under rapid binding equilibrium, negative autoregulation obeys
+      $\dot c = g_{\max}H_n(c/K_{1/2}) - \gamma c$ with
+      $\gamma = k_\phi + \ln 2/T_d$. Always compare circuits at matched
+      setpoint $c^*$.
+\item Local relaxation rate is $\lambda = \gamma[1 + n u^*/(1+u^*)]$
+      ($u^*=(c^*/K_{1/2})^n$), giving a factor-of-two speedup
+      ($\tau_{\mathrm{eff}}\simeq\tau_{\mathrm{tot}}/2$) for strong
+      $n=1$ repression (also obtained via $Y=c^2$). Finite delay $\Delta$
+      produces overshoot.
+\item In JC69, total exit rate is $\mu$ and specific transition rate is
+      $\mu/3$, yielding $P_{\mathrm{diff}}(d)=\frac{3}{4}(1-\ee^{-4d/3})$
+      with $d=d_1+d_2$. The inverse estimator
+      $\widehat d = -\frac{3}{4}\ln(1-\frac{4}{3}\widehat p_{\mathrm{diff}})$
+      diverges at saturation ($\widehat p_{\mathrm{diff}}\to 3/4$).
+\item In the chemostat, write fluxes before scaling, place the yield
+      factor $\nu$ only in $\dot c$, rescale to $(x,y,\tau)$ with two
+      controls $(x_{\mathrm{in}},\theta)$, and check $s=x+y\to x_{\mathrm{in}}$.
 \end{itemize}
 
 \section*{Further Reading}
 \begin{itemize}
 \item \textit{Physical Models of Biological Systems}, course notes,
-Sections 9.3--9.7 and 10.1--10.2.2.
+      Sections 9.3--9.7 and 10.1--10.2.2.
 \item Philip Nelson, \textit{Physical Models of Living Systems},
-Chapter 11, Sections 11.4--11.5, and Chapter 12, Section 12.2.
+      Chapter 11, Sections 11.4--11.5, and Chapter 12, Section 12.2.
 \item A. Becskei and L. Serrano, \textit{Engineering stability in gene
-networks by autoregulation}, Nature 405 (2000), 590--593.
-\href{https://doi.org/10.1038/35014651}{DOI}.
+      networks by autoregulation}, Nature 405 (2000), 590--593.
+      \href{https://doi.org/10.1038/35014651}{DOI}.
 \item N. Rosenfeld, M. B. Elowitz, and U. Alon, \textit{Negative
-autoregulation speeds the response times of transcription networks},
-J. Mol. Biol. 323 (2002), 785--793.
-\href{https://doi.org/10.1016/S0022-2836(02)00994-4}{DOI}.
+      autoregulation speeds the response times of transcription networks},
+      J. Mol. Biol. 323 (2002), 785--793.
+      \href{https://doi.org/10.1016/S0022-2836(02)00994-4}{DOI}.
 \item T. H. Jukes and C. R. Cantor, \textit{Evolution of Protein
-Molecules}, in \textit{Mammalian Protein Metabolism} (1969), 21--132.
-\href{https://doi.org/10.1016/B978-1-4832-3211-9.50009-7}{DOI}.
+      Molecules}, in \textit{Mammalian Protein Metabolism} (1969),\\
+      pp.\ 21--132.
+      \href{https://doi.org/10.1016/B978-1-4832-3211-9.50009-7}{DOI}.
 \end{itemize}
