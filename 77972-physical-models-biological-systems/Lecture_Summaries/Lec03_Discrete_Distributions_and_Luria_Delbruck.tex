@@ -17,6 +17,8 @@
 % Additional transcript: Transcriptions/77972 2026-11-03 שעור א [9c67909c-e195-4f20-8755-b4ee006ad172]_panopto.md
 % Hosted and caption timestamps use different timelines; do not interchange them.
 % Revision date: 2026-11-12 (checked supplied Panopto transcript and clarified model comparison).
+% Revision date: 2026-12-22 (added screening cohort table and factor, antibody assay context,
+% historical/data-integrity remarks, and Gaussian mutual-information preview).
 \chapter{Discrete Distributions and the Luria--Delbr{\"u}ck Fluctuation Test}\label{chap:lecture03}
 \noindent\textbf{Lecture 3 \enspace|\enspace 3 November 2026}
 
@@ -45,7 +47,7 @@ This is the lecture's hypothetical probability example, not a current clinical e
 P(+)&=0.97(0.009)+0.03(0.991)=0.03846,\label{eq:lecture03-positive}\\
 P(D\mid +)&=\frac{0.97(0.009)}{0.03846}\approx0.227.\label{eq:lecture03-screening}
 \end{align}
-A positive result raises the probability from $0.9\%$ to about $23\%$, but false positives among the much larger healthy population still outnumber true positives. Sensitivity is not the probability of disease given a positive test. Repeated results can be multiplied only when their conditional independence given disease status is justified; persistent cross-reactivity or shared handling errors can correlate them.
+A positive result raises the probability from $0.9\%$ to about $23\%$, but false positives among the much larger healthy population still outnumber true positives. In a cohort of $100{,}000$ people with this prevalence, about $900$ are ill, $873$ of them test positive, while $2{,}973$ of the $99{,}100$ healthy people test positive. Most positives therefore come from the healthy group, although a positive result still raises the probability about $25$-fold over the base rate. Sensitivity is not the probability of disease given a positive test. Repeated results can be multiplied only when their conditional independence given disease status is justified; persistent cross-reactivity or shared handling errors can correlate them.
 \end{example}
 
 \section{Correlation: definitions, limits and remedies}\label{sec:lecture03-correlation}
@@ -74,6 +76,11 @@ The first part of the lecture wrapped up correlation analysis. Pearson's coeffic
 \begin{remark}\label{rem:lecture03-corr-caus}
 \textbf{Correlation versus causation.}
 Correlation alone does not establish causal direction: $a$ may affect $b$, $b$ may affect $a$, or a common cause may affect both. Causal conclusions require interventions or additional justified causal assumptions. Perturbing one variable and measuring the response is a central experimental route.
+\end{remark}
+
+\begin{remark}\label{rem:lecture03-gaussian-mi}
+\textbf{Preview: correlation and information.}
+For jointly Gaussian variables with correlation $\rho$, the mutual information is $I=-\tfrac12\ln(1-\rho^2)$. In the Gaussian case the correlation summarizes all dependence; outside it, zero correlation leaves nonlinear dependence undetected, as in the example below.
 \end{remark}
 
 \begin{remark}\label{rem:lecture03-look-at-data}
@@ -120,6 +127,8 @@ A common biological measurement uses a fluorescent protein: the fluorescence int
 Y = \alpha M .
 \end{equation}
 The proportionality constant $\alpha$ bundles the labeling efficiency, fluorophore quantum yield, optical collection efficiency, and detector response. It is difficult to determine from first principles, so it must be measured in situ.
+
+In a typical assay the protein of interest is recognized by a specific antibody (or comparable binder) carrying a fluorescent dye. After binding, unbound antibody is washed away, often with several washes, because free fluorescent antibody in solution would add a large background signal. Cellular autofluorescence adds a further offset, and measured brightness depends on excitation intensity, dye absorption and emission spectra, filter transmission, quantum yield, and detector gain. All these effects are absorbed into the effective $\alpha$ for a given optical setup, and background must be subtracted or included in the model.
 
 Rosenfeld et al. (2005), as cited in the lecture, used cell division for internal calibration; a 2006 paper developed the fluctuation method further. A mother cell with $M_0$ fluorescent molecules divides approximately symmetrically into two daughters. Each molecule independently goes to one daughter with probability $1/2$. Thus the number $M_1$ in daughter 1 is
 \begin{equation}\label{eq:lecture03-m1-binomial}
@@ -294,6 +303,11 @@ Mutations arise randomly and independently of the phage, during growth before ex
 \end{definition}
 
 The lecturer noted the historical resonance: in 1943 the structure of DNA was unknown (described by the double-helix model 10 years later), so the question could not be settled by sequencing. It had to be settled indirectly, statistically, using the same logic as the HIV resistance discussion in Lecture 1, where drug resistance mutations pre-exist rather than being induced by the drug.
+
+\begin{remark}\label{rem:lecture03-ld-context}
+\textbf{Historical context and data integrity.}
+The lecturer also noted the political backdrop: Soviet biology was pressured by Lysenkoism, which treated adaptive response to stress as heritable and opposed Darwinian randomness in mutation, damaging Soviet biology. The episode carries a methodological lesson as well. Luria and Delbr{\"u}ck did not discard their unexpected large-count cultures, nor did they simply conclude that their technique was faulty; they kept the data and asked what mechanism could produce such a distribution. Treating a failed model as an experimental nuisance and suppressing inconvenient observations are both barriers to discovery.
+\end{remark}
 
 \section{Jackpot amplification: the mathematics}\label{sec:lecture03-jackpot-math}
 
